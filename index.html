@@ -289,6 +289,7 @@ const full=v=>'₹'+Math.round(v).toLocaleString('en-IN');
 const ax=v=>v>=1e7?(v/1e7).toFixed(v>=1e8?0:1)+' Cr':v>=1e5?Math.round(v/1e5)+' L':Math.round(v/1e3)+'k';
 const mr=R=>S.conv==='eff'?Math.pow(1+R/100,1/12)-1:R/1200;
 const yl=m=>`${Math.floor(m/12)} yrs ${m%12} mo`;
+const after=m=>'after '+(m%12?yl(m):(m/12)+' yrs');
 
 function sim(c,months,lump){
   const i=mr(S.ret);let bal=lump||0,inv=lump||0,yi=lump||0;const rows=[];
@@ -345,7 +346,7 @@ function drawPhases(){
 let P={},mcT=0;
 const SRC=['keep','debt','bucket'],SN={keep:'Both, keep the split',debt:'Debt first',bucket:'Debt bucket, refilled'};
 function core(src,ge,gd,onYear){
-  const {C,w0,D,inc,q,byrs}=P;let e=C*q,d=C-e,w=w0,tot=0,yw=0,wy=w,out=0;
+  const {C,w0,D,inc,q,byrs}=P;let e=C*q,d=C-e,w=w0,tot=0,yw=0,wy=w,out=0,dz=0;
   for(let m=0;m<D;m++){
     if(m%12===0){if(m>0)w*=inc;wy=w;
       if(src==='keep'&&m>0){const t=e+d;e=t*q;d=t-e}
@@ -354,10 +355,11 @@ function core(src,ge,gd,onYear){
     const t=Math.min(w,e+d);tot+=t;yw+=t;
     if(src==='keep'){const tt=e+d;if(tt>0){const fe=e/tt;e-=t*fe;d-=t*(1-fe)}}
     else{const fd=Math.min(d,t);d-=fd;e-=t-fd}
+    if(!dz&&C*(1-q)>0&&d<=0.5)dz=m+1;
     if(e+d<=0.5){e=0;d=0;out=m+1}
     if(m%12===11||out||m===D-1){if(onYear)onYear(Math.floor(m/12)+1,{w:wy,yw,e,d});yw=0}
     if(out)break}
-  return {e,d,tot,out}}
+  return {e,d,tot,out,dz}}
 function monte(){
   const N=+S.sims,D=P.D,Yn=Math.ceil(D/12),until=S.dur==='0',goalM=until?360:D;
   const se=S.evol/100/Math.sqrt(12),sd=S.dvol/100/Math.sqrt(12),me=Math.log(1+S.eret/100)/12-se*se/2,md=Math.log(1+S.dret/100)/12-sd*sd/2;
@@ -379,7 +381,7 @@ function monte(){
   $('oddsh').textContent=`${pct}% chance the money lasts ${yrs}`;
   $('oddsp').textContent=(cur.ok>=.85?'Comfortable. Most market paths, including rough ones, see you through.':cur.ok>=.6?'Borderline. A bad first few years could empty the fund early. A lower withdrawal % helps most.':'Risky. In many markets the money runs out early. Withdraw less, hold more debt, or build a larger corpus.')+` Paying from: ${SN[S.src].toLowerCase()}.`;
   const st=until?[['Typical lifespan',life(lq(.5))],['Bad markets (1 in 10)',life(lq(.1))],['Good markets (1 in 10)',life(lq(.9))],['Steady-return answer',life(P.out||Infinity)]]
-    :[['Typical balance at the end',inr(q(cur.cols[Yn],.5))],['Bad markets (1 in 10)',q(cur.cols[Yn],.1)>0?inr(q(cur.cols[Yn],.1)):'Runs out in '+yl(lq(.1))],['Good markets (1 in 10)',inr(q(cur.cols[Yn],.9))],['Steady-return answer',inr(P.det.at(-1))]];
+    :[['Typical balance '+after(D),inr(q(cur.cols[Yn],.5))],['Bad markets (1 in 10)',q(cur.cols[Yn],.1)>0?inr(q(cur.cols[Yn],.1)):'Runs out in '+yl(lq(.1))],['Good markets (1 in 10)',inr(q(cur.cols[Yn],.9))],['Steady-return answer',inr(P.det.at(-1))]];
   $('mstats').innerHTML=st.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
   chart($('ch4'),{n:mid.length,band:{lo,hi,c:'var(--teal)'},series:[{v:mid,c:'var(--teal)',w:3},{v:P.det.slice(0,mid.length),c:'var(--claret)',d:1,w:2}]});
   $('cmp').innerHTML=SRC.map(s=>{const r=res[s],pc=Math.round(r.ok*100);
@@ -427,12 +429,13 @@ function render(){
   const D=S.dur==='0'?1200:Math.round((S.dur==='c'?S.cdur:+S.dur)*12);
   const w0=C*S.pct/100;
   P={C,w0,D,q,inc:S.mode==='inf'?1+S.inc/100:1,byrs:S.byrs,T};const sw=[];
-  const {e,d,tot,out}=core(S.src,()=>1+je,()=>1+jd,(y,o)=>sw.push({y,w:o.w,today:o.w/Math.pow(fi,T+y-1),yw:o.yw,e:o.e,d:o.d,bal:o.e+o.d}));
+  const {e,d,tot,out,dz}=core(S.src,()=>1+je,()=>1+jd,(y,o)=>sw.push({y,w:o.w,today:o.w/Math.pow(fi,T+y-1),yw:o.yw,e:o.e,d:o.d,bal:o.e+o.d}));
   P.det=[C,...sw.map(r=>r.bal)];P.out=out;
   const bal=e+d,lastM=out||D;
-  $('kpis2').innerHTML=[['First monthly withdrawal',full(w0)],['Worth today',full(w0/Math.pow(fi,T))],['Total withdrawn',inr(tot)],[out?'Money lasts':'Left at the end',out?yl(lastM):inr(bal),out?'miss':'hit']].map(([a,b,c])=>`<div class="kpi ${c||''}"><span>${a}</span><b>${b}</b></div>`).join('');
+  $('kpis2').innerHTML=[['First monthly withdrawal',full(w0)],['Worth today',full(w0/Math.pow(fi,T))],['Total withdrawn',inr(tot)],[out?'Money lasts':'Left '+after(lastM),out?yl(lastM):inr(bal),out?'miss':'hit']].map(([a,b,c])=>`<div class="kpi ${c||''}"><span>${a}</span><b>${b}</b></div>`).join('');
   $('status2').innerHTML=out?`<span class="pill bad">The money runs out after ${yl(lastM)}</span>`:S.dur==='0'?`<span class="pill ok">The money outlasts 100 years</span>`:`<span class="pill ok">${inr(bal)} is left after ${yl(lastM)} (${inr(bal/Math.pow(fi,T+lastM/12))} in today's money)</span>`;
-  $('stats').innerHTML=[['Blended return at start',(q*S.eret+(1-q)*S.dret).toFixed(2)+'%'],['Equity at the end',inr(e)],['Debt at the end',inr(d)],['Equity share at the end',bal>0?Math.round(e/bal*100)+'%':'—']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  const dzt=q>=1?'No debt':S.src==='keep'?'Rebalanced yearly':S.src==='bucket'?'Refilled yearly':dz?yl(dz):'Lasts the full period';
+  $('stats').innerHTML=[['Debt runs out',dzt],['Blended return at start',(q*S.eret+(1-q)*S.dret).toFixed(2)+'%'],['Equity '+after(lastM),inr(e)],['Debt '+after(lastM),inr(d)],['Equity share '+after(lastM),bal>0?Math.round(e/bal*100)+'%':'—']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
   chart($('ch3'),{n:sw.length+1,series:[{v:[C,...sw.map(r=>r.bal)],c:'var(--teal)',fill:1,fo:.45},{v:[C-C*q,...sw.map(r=>r.d)],c:'var(--gold)',fill:1,fo:.7}]});
   $('t2').innerHTML=sw.map(r=>`<tr><td>${r.y}</td><td>${full(r.w)}</td><td>${full(r.today)}</td><td>${inr(r.yw)}</td><td>${inr(r.e)}</td><td>${inr(r.d)}</td><td>${inr(r.bal)}</td></tr>`).join('');
 
