@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goal &amp; Retirement Planner</title>
+<meta name="claude:search" content="An interactive goal and retirement planner in Indian rupees. Compare lump sum, fixed SIP, annual step-up SIP and flexible phase-wise SIP against an inflation-adjusted target, then plan a systematic withdrawal plan (SWP) with the corpus split between equity and debt, each with its own return, a choice of which part pays withdrawals, and a market-swing simulation comparing the chance the money lasts under each option. Bold claret and deep-teal bands, a full-journey chart, strategy cards, stacked equity and debt charts and year-wise schedules. Similar to a goal-based SIP calculator, retirement corpus planner or bucket-strategy withdrawal planner.">
+<meta name="description" content="How much you really need after inflation, which SIP gets you there, and whether your money lasts in retirement. Free lump sum, SIP, step-up SIP, phase-wise SIP and SWP planner with market simulation.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vaishnav-negi.github.io/wealth-planner/planner.html">
+<meta property="og:site_name" content="Goal &amp; Retirement Planner">
+<meta property="og:title" content="Goal &amp; Retirement Planner: SIP, Step-up SIP and SWP">
+<meta property="og:description" content="How much you really need after inflation, which SIP gets you there, and whether your money lasts in retirement. Free, no sign-up.">
+<meta property="og:image" content="https://vaishnav-negi.github.io/wealth-planner/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="₹5 Cr today means ₹21.46 Cr in 25 years: Goal &amp; Retirement Planner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vaishnav-negi.github.io/wealth-planner/preview.png">
+<meta name="twitter:title" content="Goal &amp; Retirement Planner: SIP, Step-up SIP and SWP">
+<meta name="twitter:description" content="How much you really need after inflation, which SIP gets you there, and whether your money lasts in retirement. Free, no sign-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff7f4,#271d19);--th:light-dark(#fff7f4,#271d19);--ink:light-dark(#1a1817,#f6ebe6);--mute:light-dark(#62514b,#c2b1aa);--teal:light-dark(#0d7680,#4fb8c1);--claret:light-dark(#990f3d,#ff7aa0);--line:light-dark(#ecc3b8,#45352e);--soft:light-dark(#f6cfc4,#3a2b25);--deep:light-dark(#5e0b27,#3c0718);--sea:light-dark(#0a3b40,#06272b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.06;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,44px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+p{margin:.3em 0}.mute{color:var(--mute)}.small{font-size:13px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;font-variant-numeric:tabular-nums}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:5px}
+button{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:700}
+button.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--th)}
+th:first-child,td:first-child{text-align:left}
+.dark{color-scheme:dark;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{--ink:#fff1ec;--mute:#f2c3cf;--line:rgba(255,255,255,.22);--card:rgba(255,255,255,.08);--th:#5e0b27;--teal:#86dde3;--claret:#ffb8c8;background:var(--deep);padding:30px 0 36px}
+.brand{font-weight:800;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px;text-decoration:none}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.links a{font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line)}
+.links a[aria-current]{background:var(--ink);color:#5e0b27;border-color:var(--ink)}
+a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center;margin-top:22px}
+.hero h1{font-size:clamp(34px,5.2vw,58px);font-weight:900}
+.hero h1 em{font-style:normal;color:var(--claret)}
+.hero .lead{font-size:17px;color:var(--mute);margin:14px 0 22px;max-width:46ch}
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.jc{background:rgba(0,0,0,.18);border-radius:18px;padding:16px 14px 8px}
+.jc h3{font-size:15px;font-weight:700;color:var(--mute)}
+#jour{width:100%;height:330px;display:block}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.ins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="hero dark"><div class="wrap">
+  <nav class="nav"><a class="brand" href="index.html"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 18 L8 11 L12 14 L20 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Goal &amp; Retirement Planner</a>
+    <div class="links"><a href="sip.html">SIP calculator</a><a href="planner.html" aria-current="page">Goal &amp; retirement planner</a><a href="swp.html">SWP calculator</a></div></nav>
+  <div class="hg">
+    <div>
+      <h1 id="hl">₹5 Cr today means <em>₹21.46 Cr</em> in 25 years</h1>
+      <p class="lead" id="sub"></p>
+      <div class="ins">
+        <div><label for="target">Goal, today's ₹ Cr</label><input id="target" type="number" step="0.1" min="0" value="5"></div>
+        <div><label for="years">Years to invest</label><input id="years" type="number" step="1" min="1" max="60" value="25"></div>
+        <div><label for="infl">Inflation %</label><input id="infl" type="number" step="0.1" min="0" value="6"></div>
+        <div><label for="ret">Expected return %</label><input id="ret" type="number" step="0.1" min="0" value="12"></div>
+        <div><label for="conv">Compounding</label><select id="conv"><option value="nom">Return ÷ 12</option><option value="eff">True annual</option></select></div>
+        <div><label for="timing">SIP paid at</label><select id="timing"><option value="end">Month end</option><option value="beg">Month start</option></select></div>
+      </div>
+      <p class="small mute" style="margin-top:10px">“Return ÷ 12” at 12% really compounds to 12.68% a year. “True annual” makes SIP and lump sum comparable.</p>
+      <p class="small" style="margin-top:6px;font-weight:700;color:var(--claret)">Not investment advice. For illustration and education only.</p>
+    </div>
+    <div class="jc">
+      <h3>Your whole journey: build, then withdraw</h3>
+      <svg id="jour" role="img" aria-label="Portfolio from today through accumulation and withdrawals"></svg>
+      <p id="jwarn" hidden style="margin:8px 4px 0;padding:10px 12px;border-radius:10px;background:rgba(255,210,122,.14);color:#ffd27a;font-size:14px;font-weight:600"><span id="jwt"></span></p>
+      <div class="key"><span><i style="background:var(--teal)"></i>Portfolio</span><span><i style="background:var(--claret)"></i>Money you put in</span><span><i style="background:#fff;opacity:.6"></i>In today's money</span></div>
+    </div>
+  </div>
+</div></header>
+
+<style>
+.pick{padding:44px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.sc{text-align:left;border-radius:18px;border:2px solid transparent;background:var(--card);padding:18px;display:grid;gap:6px;align-content:start;font-weight:400;min-height:0;position:relative}
+.sc:hover{border-color:var(--line)}
+.sc[aria-selected=true]{border-color:var(--ink);box-shadow:0 8px 0 -2px var(--ink)}
+.sc .t{font-weight:800;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sc .t svg{flex:none;color:var(--teal)}
+.sc .amt{font-size:clamp(22px,2.6vw,30px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.sc .tr{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.sc .tr i{display:block;height:100%;background:var(--claret);border-radius:4px}
+.sc .s{font-size:13px;color:var(--mute)}
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="pick"><div class="wrap">
+  <h2>Four ways to get there</h2>
+  <p class="mute" style="max-width:64ch;margin-top:8px">Each card shows the exact amount that hits your goal. The bar is everything you would pay in. Pick one to fine-tune it below.</p>
+  <div class="cards" role="tablist" id="cards"></div>
+</div></section>
+
+<style>
+.build{padding:20px 0 50px}
+.panel{background:var(--card);border-radius:22px;padding:24px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:32px}
+.pane{display:none}.pane.on{display:grid;gap:14px;align-content:start}
+.pane h3{font-size:22px}
+.r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ph{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.ph .n{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:8px}
+.ph small{grid-column:2/-1;color:var(--mute);font-size:13px}
+.ph button{padding:8px 12px;border-color:var(--line)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
+.kpi span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.kpi b{display:block;font-size:clamp(22px,2.8vw,32px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+.kpi.hit b{color:var(--teal)}.kpi.miss b{color:var(--claret)}
+.pill{display:inline-block;margin:16px 0 4px;padding:8px 14px;border-radius:999px;font-weight:700;font-size:15px}
+.pill.ok{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal)}
+.pill.bad{background:color-mix(in srgb,var(--claret) 14%,transparent);color:var(--claret)}
+svg.ch{width:100%;height:280px;display:block;margin-top:10px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tbl{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+@media(max-width:880px){.panel{grid-template-columns:minmax(0,1fr);padding:18px}}
+@media(max-width:480px){.ph{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr)}.ph button{grid-column:2/-1}}
+</style>
+<section class="build"><div class="wrap">
+  <div class="panel">
+    <div>
+      <div class="pane" id="p-lump"><h3>Lump sum</h3><p class="small mute">Invest once today and leave it.</p>
+        <div><label for="lump">One-time investment (₹)</label><input id="lump" type="number" step="1000" min="0"></div>
+        <div class="btns"><button class="pri" data-solve="lump">Solve for my goal</button></div></div>
+      <div class="pane" id="p-fixed"><h3>Fixed SIP</h3><p class="small mute">The same amount every month for the whole period.</p>
+        <div><label for="sip">Monthly SIP (₹)</label><input id="sip" type="number" step="500" min="0"></div>
+        <div class="btns"><button class="pri" data-solve="fixed">Solve for my goal</button></div></div>
+      <div class="pane" id="p-step"><h3>Step-up SIP</h3><p class="small mute">Start smaller and raise the SIP every year.</p>
+        <div class="r2"><div><label for="base">Starting SIP (₹/month)</label><input id="base" type="number" step="500" min="0"></div>
+        <div><label for="g">Raise every year (%)</label><input id="g" type="number" step="1" min="0" value="10"></div></div>
+        <div class="btns"><button class="pri" data-solve="step">Solve for my goal</button></div>
+        <p class="small mute" id="stepmax"></p></div>
+      <div class="pane" id="p-phase"><h3>Phase-wise SIP</h3><p class="small mute" id="phinfo"></p>
+        <div id="phases"></div>
+        <div class="btns"><button id="addph">Add phase</button><button class="pri" data-solve="phase">Scale to my goal</button><button id="resetph">Reset</button></div></div>
+    </div>
+    <div>
+      <div class="kpis" id="kpis"></div>
+      <div id="status"></div>
+      <svg class="ch" id="ch1" role="img" aria-label="Portfolio growth by year"></svg>
+      <div class="key"><span><i style="background:var(--teal)"></i>Portfolio</span><span><i style="background:var(--claret)"></i>Invested</span><span><i style="background:var(--mute)"></i>In today's money</span></div>
+      <details><summary>Year-wise schedule</summary>
+        <div class="tbl"><table><thead><tr><th>Year</th><th>Monthly SIP</th><th>Paid this year</th><th>Total paid</th><th>Portfolio</th><th>Today's value</th></tr></thead><tbody id="t1"></tbody></table></div>
+      </details>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.swp{--ink:#eefaf8;--mute:#a9d3d2;--line:rgba(255,255,255,.18);--card:rgba(255,255,255,.07);--th:#0e4a50;--soft:rgba(255,255,255,.12);--teal:#7fe3d8;--claret:#ffb3c4;--gold:#ffd27a;background:var(--sea);padding:50px 0 56px}
+.sg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:32px;margin-top:24px}
+.ctl{display:grid;gap:14px;align-content:start}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;border-color:var(--line);padding:8px 12px}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#06272b}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;font-size:15px}
+.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--teal)}
+.r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.box{background:var(--card);border-radius:20px;padding:20px}
+.box h3{font-size:clamp(20px,2.6vw,26px)}
+.box .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.box .kpi b{font-size:clamp(20px,2.2vw,26px)}
+.sep{height:1px;background:var(--line);margin:6px 0}
+input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-color:var(--teal)}
+.ml{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.ml .eq{color:var(--teal)}.ml .db{color:var(--gold)}
+.mix{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--gold)}.mix i{display:block;background:var(--teal)}
+.hint{font-size:13px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px}
+.mc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.ring{position:relative;width:140px;height:140px}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:900}
+.ring svg{width:140px;height:140px;transform:rotate(-90deg)}
+.cmp{display:grid;gap:14px;margin-top:14px}
+.cr{padding:12px 14px;border-radius:14px;border:1.5px solid transparent}
+.cr.on{border-color:var(--teal)}
+.cr .h{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.cr .h b{font-size:22px;font-weight:900}
+.cr .tr{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin:6px 0}
+.cr .tr i{display:block;height:100%;border-radius:5px;background:var(--teal)}
+.cr .s{font-size:13px;color:var(--mute)}
+@media(max-width:460px){.mc{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.stats div span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.stats div b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:880px){.sg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="swp dark"><div class="wrap">
+  <h2>Then live on it: SWP</h2>
+  <p class="mute" style="max-width:66ch;margin-top:8px">Withdrawals start when you stop investing. Split the corpus between equity and debt, give each its own return, and choose which part pays your monthly withdrawals.</p>
+  <div class="sg">
+    <div class="ctl">
+      <label class="chk"><input type="checkbox" id="useacc" checked> Use the corpus from my plan above</label>
+      <div><label for="corpus">Starting corpus (₹ crore)</label><input id="corpus" type="number" step="0.1" min="0" value="10"></div>
+      <div id="cwarn" hidden style="padding:12px 14px;border-radius:12px;background:rgba(255,210,122,.14);color:#ffd27a;font-size:14px;font-weight:600"><span id="cwt"></span><br><button id="cwb" style="margin-top:8px;border-color:#ffd27a;color:#ffd27a"></button></div>
+      <div class="r2">
+        <div><label for="pct">Withdraw each month (% of corpus)</label><input id="pct" type="number" step="0.05" min="0" value="0.25"></div>
+        <div><label for="dur">Duration</label><select id="dur"><option value="10">10 years</option><option value="20">20 years</option><option value="30">30 years</option><option value="40">40 years</option><option value="c">Custom</option><option value="0">Until it runs out</option></select></div>
+      </div>
+      <div id="cdurwrap"><label for="cdur">Custom duration (years)</label><input id="cdur" type="number" step="1" min="1" max="100" value="15"></div>
+      <div><label>Withdrawal type</label><div class="seg" id="mode"><button data-v="fix">Same amount</button><button data-v="inf">Rises every year</button></div></div>
+      <div id="incwrap"><label for="inc">Yearly rise in withdrawal (%)</label><input id="inc" type="number" step="0.1" min="0" value="6"></div>
+      <div class="sep"></div>
+      <div><label for="eq">Split the corpus</label>
+        <div class="ml"><span class="eq" id="eql"></span><span class="db" id="dbl"></span></div>
+        <input id="eq" type="range" min="0" max="100" step="5" value="40" aria-label="Equity share">
+        <div class="mix" aria-hidden="true"><i id="mixe"></i></div></div>
+      <div class="r2">
+        <div><label for="eret">Equity return (%/yr)</label><input id="eret" type="number" step="0.1" min="0" value="12"></div>
+        <div><label for="dret">Debt return (%/yr)</label><input id="dret" type="number" step="0.1" min="0" value="7"></div>
+      </div>
+      <div><label>Pay withdrawals from</label><div class="seg" id="src"><button data-src="keep">Both, keep the split</button><button data-src="debt">Debt first</button><button data-src="bucket">Debt bucket, refilled</button></div>
+        <p class="hint" id="srch" style="margin-top:6px"></p></div>
+      <div id="bwrap"><label for="byrs">Years of withdrawals kept in debt</label><input id="byrs" type="number" step="1" min="1" max="15" value="3"></div>
+      <div class="sep"></div>
+      <div><label>Market swings (yearly volatility)</label><p class="hint">How much each part can rise or fall in a year. Indian large-cap equity has swung roughly 16–18% a year; short-term debt about 2–3%.</p></div>
+      <div class="r2">
+        <div><label for="evol">Equity swings (%)</label><input id="evol" type="number" step="1" min="0" max="60" value="16"></div>
+        <div><label for="dvol">Debt swings (%)</label><input id="dvol" type="number" step="0.5" min="0" max="30" value="3"></div>
+      </div>
+      <div class="r2">
+        <div><label for="sims">Simulations</label><select id="sims"><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option></select></div>
+        <div style="display:flex;align-items:end"><button id="reroll" style="width:100%">New market paths</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="box">
+        <div class="kpis" id="kpis2"></div>
+        <div id="status2"></div>
+      </div>
+      <div class="box" style="margin-top:16px">
+        <h3>Where the money sits</h3>
+        <div class="stats" id="stats"></div>
+        <svg class="ch" id="ch3" role="img" aria-label="Equity and debt balances by SWP year"></svg>
+        <div class="key"><span><i style="background:var(--teal)"></i>Equity</span><span><i style="background:var(--gold)"></i>Debt</span></div>
+      </div>
+      <div class="box" style="margin-top:16px">
+        <div class="mc">
+          <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="14"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--teal)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/></svg><b id="odds">–</b></div>
+          <div><h3 id="oddsh">Running the markets…</h3><p class="mute" id="oddsp"></p></div>
+        </div>
+        <div class="stats" id="mstats"></div>
+        <svg class="ch" id="ch4" role="img" aria-label="Range of total balances across simulated markets"></svg>
+        <div class="key"><span><i style="background:var(--teal);opacity:.35;height:10px"></i>Middle 80% of markets</span><span><i style="background:var(--teal)"></i>Typical market</span><span><i style="background:var(--claret)"></i>Steady returns</span></div>
+        <div class="sep" style="margin:20px 0 4px"></div>
+        <h3 style="font-size:20px">Same markets, three ways to pay</h3>
+        <p class="hint">Each option replays the exact same random markets, so the difference is only how withdrawals are paid.</p>
+        <div class="cmp" id="cmp"></div>
+      </div>
+      <details><summary>Withdrawal and purchasing-power schedule (steady returns)</summary>
+        <div class="tbl"><table><thead><tr><th>SWP year</th><th>Monthly withdrawal</th><th>Today's value</th><th>Withdrawn this year</th><th>Equity</th><th>Debt</th><th>Total</th></tr></thead><tbody id="t2"></tbody></table></div>
+      </details>
+    </div>
+  </div>
+  <p class="small mute" style="margin-top:30px;max-width:84ch"><b style="color:var(--ink)">Not investment advice.</b> Illustrative only. The schedule, stacked chart and top figures use steady returns. The simulation draws random monthly returns that average your expected return at the swings you set, with equity and debt moving independently; real crashes are deeper and streakier, so bad-market figures are still somewhat optimistic. No taxes, fees or exit loads; moving money between equity and debt may trigger capital-gains tax in practice. “Today's value” discounts an amount back to today at your inflation rate. Nothing here is guaranteed.</p>
+  <p class="small mute" style="margin-top:14px"><a href="index.html" style="color:var(--teal)">Home</a> · <a href="sip.html" style="color:var(--teal)">SIP calculator</a> · <a href="swp.html" style="color:var(--teal)">SWP calculator</a></p>
+  <p class="small mute" style="margin-top:8px">© 2026 Vaishnav Negi. All rights reserved.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={target:5,years:25,infl:6,ret:12,conv:'eff',timing:'end',k:'step',lump:0,sip:0,base:0,g:10,
+  phases:[[5,50000],[5,80000],[5,130000],[5,210000],[5,340000]],useacc:true,corpus:10,pct:0.25,sret:8,mode:'inf',inc:6,dur:'30',cdur:15,eq:40,eret:12,dret:7,src:'keep',byrs:3,evol:16,dvol:3,sims:'1000',seed:7};
+let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('wplan3')||'{}'))}catch(e){S={...DEF}}
+const save=()=>{try{localStorage.setItem('wplan3',JSON.stringify(S))}catch(e){}};
+
+const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
+  if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';
+  if(a>=1e5)return s+'₹'+(a/1e5).toFixed(2)+' L';
+  return s+'₹'+Math.round(a).toLocaleString('en-IN')};
+const full=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const ax=v=>v>=1e7?(v/1e7).toFixed(v>=1e8?0:1)+' Cr':v>=1e5?Math.round(v/1e5)+' L':Math.round(v/1e3)+'k';
+const mr=R=>S.conv==='eff'?Math.pow(1+R/100,1/12)-1:R/1200;
+const yl=m=>`${Math.floor(m/12)} yrs ${m%12} mo`;
+const after=m=>'after '+(m%12?yl(m):(m/12)+' yrs');
+
+function sim(c,months,lump){
+  const i=mr(S.ret);let bal=lump||0,inv=lump||0,yi=lump||0;const rows=[];
+  for(let m=0;m<months;m++){const x=c(m);
+    if(S.timing==='beg'){bal+=x;bal*=1+i}else{bal*=1+i;bal+=x}
+    inv+=x;yi+=x;
+    if((m+1)%12===0||m===months-1){rows.push({y:Math.ceil((m+1)/12),sip:x,yi,inv,bal});yi=0}}
+  return rows}
+const phYears=()=>S.phases.reduce((a,p)=>a+(+p[0]||0),0);
+const phSip=m=>{let t=0;for(const p of S.phases){t+=(+p[0]||0)*12;if(m<t)return +p[1]||0}return 0};
+function run(k,amt){
+  const Y=k==='phase'?phYears():S.years,M=Math.round(Y*12);
+  if(k==='lump')return sim(()=>0,M,amt??S.lump);
+  if(k==='fixed')return sim(()=>amt??S.sip,M);
+  if(k==='step'){const b=amt??S.base;return sim(m=>b*Math.pow(1+S.g/100,Math.floor(m/12)),M)}
+  return sim(phSip,M)}
+const yearsOf=k=>k==='phase'?phYears():S.years;
+const goal=Y=>S.target*1e7*Math.pow(1+S.infl/100,Y);
+const last=r=>r.length?r[r.length-1]:{bal:0,inv:0};
+const need=k=>{const u=last(run(k,1)).bal;return u>0?goal(S.years)/u:0};
+
+const NUM=['target','years','infl','ret','lump','sip','base','g','corpus','pct','inc','cdur','eq','eret','dret','byrs','evol','dvol'],SEL=['conv','timing','dur','sims'];
+function readAll(){for(const id of NUM)S[id]=parseFloat($(id).value)||0;for(const id of SEL)S[id]=$(id).value;S.useacc=$('useacc').checked}
+function writeAll(){for(const id of NUM)$(id).value=['lump','sip','base'].includes(id)?Math.round(S[id]):S[id];for(const id of SEL)$(id).value=S[id];$('useacc').checked=S.useacc}
+
+function chart(svg,o){
+  const W=svg.clientWidth||600,H=svg.clientHeight||280,L=56,R=14,T=22,B=28,n=o.n;
+  const vals=[...o.series.flatMap(s=>s.v).filter(v=>v!=null),...(o.band?o.band.hi:[])];
+  const mx=Math.max(1,...vals.filter(isFinite));
+  const X=i=>L+(n<=1?0:i/(n-1))*(W-L-R),Y=v=>T+(1-Math.min(v,mx)/mx)*(H-T-B);
+  const fg=o.fg||'var(--mute)';let g='';
+  for(let j=0;j<=4;j++){const v=mx*j/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="${fg}">${j?ax(v):'0'}</text>`}
+  const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-L)/56))));
+  for(let i=0;i<n;i+=step)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="${fg}">${i}</text>`;
+  if(o.band){const hi=o.band.hi.map((v,i)=>X(i)+','+Y(v)),lo=o.band.lo.map((v,i)=>X(i)+','+Y(v)).reverse();g+=`<polygon points="${hi.join(' ')} ${lo.join(' ')}" fill="${o.band.c}" opacity=".28"/>`}
+  for(const s of o.series){const segs=[[]];
+    s.v.forEach((v,i)=>{if(v==null||!isFinite(v)){if(segs.at(-1).length)segs.push([])}else segs.at(-1).push(i)});
+    for(const sg of segs){if(!sg.length)continue;const pts=sg.map(i=>X(i)+','+Y(s.v[i])).join(' ');
+      if(s.fill)g+=`<polygon points="${X(sg[0])},${Y(0)} ${pts} ${X(sg.at(-1))},${Y(0)}" fill="${s.c}" opacity="${s.fo||.16}"/>`;
+      g+=`<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" stroke-linejoin="round" ${s.d?'stroke-dasharray="5 5"':''} ${s.o?'opacity="'+s.o+'"':''}/>`}}
+  for(const m of o.marks||[]){const x=X(m.i),right=x>W*.62;
+    g+=`<line x1="${x}" x2="${x}" y1="${T-6}" y2="${H-B}" stroke="${fg}" stroke-dasharray="3 4"/><circle cx="${x}" cy="${Y(m.v)}" r="5" fill="${m.c}" stroke="#fff" stroke-width="2"/><text x="${right?x-8:x+8}" y="${T+6}" text-anchor="${right?'end':'start'}" font-size="13" font-weight="700" fill="${m.tc||'var(--ink)'}">${m.t}</text>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
+
+const ICON={lump:'<circle cx="16" cy="14" r="10" fill="currentColor"/>',
+ fixed:[0,1,2,3,4].map(i=>`<rect x="${2+i*6.5}" y="12" width="4.5" height="14" rx="1" fill="currentColor"/>`).join(''),
+ step:[0,1,2,3,4].map(i=>`<rect x="${2+i*6.5}" y="${22-i*4}" width="4.5" height="${4+i*4}" rx="1" fill="currentColor"/>`).join(''),
+ phase:'<rect x="2" y="20" width="9" height="6" rx="1" fill="currentColor"/><rect x="12" y="14" width="9" height="12" rx="1" fill="currentColor"/><rect x="22" y="6" width="9" height="20" rx="1" fill="currentColor"/>'};
+const TITLE={lump:'Lump sum',fixed:'Fixed SIP',step:'Step-up SIP',phase:'Phase-wise SIP'};
+
+function drawPhases(){
+  $('phases').innerHTML=S.phases.map((p,i)=>`<div class="ph"><span class="n">${i+1}</span><div><label for="py${i}">Years</label><input id="py${i}" data-i="${i}" data-f="0" type="number" min="1" step="1" value="${p[0]}"></div><div><label for="ps${i}">Monthly SIP (₹)</label><input id="ps${i}" data-i="${i}" data-f="1" type="number" min="0" step="500" value="${p[1]}"></div><button data-rm="${i}" aria-label="Remove phase ${i+1}" ${S.phases.length<2?'disabled':''}>Remove</button><small id="pc${i}"></small></div>`).join('')}
+
+let P={},mcT=0;
+const SRC=['keep','debt','bucket'],SN={keep:'Both, keep the split',debt:'Debt first',bucket:'Debt bucket, refilled'};
+function core(src,ge,gd,onYear){
+  const {C,w0,D,inc,q,byrs}=P;let e=C*q,d=C-e,w=w0,tot=0,yw=0,wy=w,out=0,dz=0;
+  for(let m=0;m<D;m++){
+    if(m%12===0){if(m>0)w*=inc;wy=w;
+      if(src==='keep'&&m>0){const t=e+d;e=t*q;d=t-e}
+      if(src==='bucket'){const nd=byrs*12*w;if(d<nd){const mv=Math.min(e,nd-d);e-=mv;d+=mv}}}
+    e*=ge();d*=gd();
+    const t=Math.min(w,e+d);tot+=t;yw+=t;
+    if(src==='keep'){const tt=e+d;if(tt>0){const fe=e/tt;e-=t*fe;d-=t*(1-fe)}}
+    else{const fd=Math.min(d,t);d-=fd;e-=t-fd}
+    if(!dz&&C*(1-q)>0&&d<=0.5)dz=m+1;
+    if(e+d<=0.5){e=0;d=0;out=m+1}
+    if(m%12===11||out||m===D-1){if(onYear)onYear(Math.floor(m/12)+1,{w:wy,yw,e,d});yw=0}
+    if(out)break}
+  return {e,d,tot,out,dz}}
+function monte(){
+  const N=+S.sims,D=P.D,Yn=Math.ceil(D/12),until=S.dur==='0',goalM=until?360:D;
+  const se=S.evol/100/Math.sqrt(12),sd=S.dvol/100/Math.sqrt(12),me=Math.log(1+S.eret/100)/12-se*se/2,md=Math.log(1+S.dret/100)/12-sd*sd/2;
+  const mk=()=>{let a=S.seed>>>0,sp=null;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    return()=>{if(sp!==null){const v=sp;sp=null;return v}let u=0;while(u===0)u=rnd();const v=rnd(),r=Math.sqrt(-2*Math.log(u));sp=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v)}};
+  const res={};
+  for(const src of SRC){const gz=mk(),cols=Array.from({length:Yn+1},()=>new Float64Array(N)),life=new Float64Array(N);
+    for(let k=0;k<N;k++){cols[0][k]=P.C;const r=core(src,()=>Math.exp(me+se*gz()),()=>Math.exp(md+sd*gz()),(y,o)=>{cols[y][k]=o.e+o.d});life[k]=r.out||Infinity}
+    res[src]={cols,ls:Float64Array.from(life).sort(),ok:life.filter(v=>v>goalM).length/N}}
+  const q=(arr,p)=>{const x=Float64Array.from(arr).sort();return x[Math.min(N-1,Math.floor(p*(N-1)))]};
+  const lqOf=(ls,p)=>ls[Math.floor(p*(N-1))],life=v=>isFinite(v)?yl(v):'100+ yrs';
+  const cur=res[S.src],lq=p=>lqOf(cur.ls,p);
+  const horizon=until?Math.min(Yn,Math.ceil(isFinite(lq(.9))?lq(.9)/12:50)+2):Yn;
+  const lo=[],mid=[],hi=[];for(let y=0;y<=horizon;y++){lo.push(q(cur.cols[y],.1));mid.push(q(cur.cols[y],.5));hi.push(q(cur.cols[y],.9))}
+  const pct=Math.round(cur.ok*100),arc=$('arc');
+  $('odds').textContent=pct+'%';
+  arc.setAttribute('stroke-dasharray',`${(cur.ok*326.7).toFixed(1)} 400`);arc.setAttribute('stroke',cur.ok>=.85?'var(--teal)':cur.ok>=.6?'var(--gold)':'var(--claret)');
+  const yrs=until?'30 years':yl(D).replace(' 0 mo','');
+  $('oddsh').textContent=`${pct}% chance the money lasts ${yrs}`;
+  $('oddsp').textContent=(cur.ok>=.85?'Comfortable. Most market paths, including rough ones, see you through.':cur.ok>=.6?'Borderline. A bad first few years could empty the fund early. A lower withdrawal % helps most.':'Risky. In many markets the money runs out early. Withdraw less, hold more debt, or build a larger corpus.')+` Paying from: ${SN[S.src].toLowerCase()}.`;
+  const st=until?[['Typical lifespan',life(lq(.5))],['Bad markets (1 in 10)',life(lq(.1))],['Good markets (1 in 10)',life(lq(.9))],['Steady-return answer',life(P.out||Infinity)]]
+    :[['Typical balance '+after(D),inr(q(cur.cols[Yn],.5))],['Bad markets (1 in 10)',q(cur.cols[Yn],.1)>0?inr(q(cur.cols[Yn],.1)):'Runs out in '+yl(lq(.1))],['Good markets (1 in 10)',inr(q(cur.cols[Yn],.9))],['Steady-return answer',inr(P.det.at(-1))]];
+  $('mstats').innerHTML=st.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  chart($('ch4'),{n:mid.length,band:{lo,hi,c:'var(--teal)'},series:[{v:mid,c:'var(--teal)',w:3},{v:P.det.slice(0,mid.length),c:'var(--claret)',d:1,w:2}]});
+  $('cmp').innerHTML=SRC.map(s=>{const r=res[s],pc=Math.round(r.ok*100);
+    const sub=until?`Typical lifespan ${life(lqOf(r.ls,.5))} · bad markets ${life(lqOf(r.ls,.1))}`:`Typical end ${inr(q(r.cols[Yn],.5))} · bad markets ${q(r.cols[Yn],.1)>0?inr(q(r.cols[Yn],.1)):'run out in '+yl(lqOf(r.ls,.1))}`;
+    return `<div class="cr${s===S.src?' on':''}"><div class="h"><span>${SN[s]}${s===S.src?' (selected)':''}</span><b>${pc}%</b></div><div class="tr"><i style="width:${pc}%;background:${r.ok>=.85?'var(--teal)':r.ok>=.6?'var(--gold)':'var(--claret)'}"></i></div><span class="s">${sub}</span></div>`}).join('')}
+function render(){
+  const Y=S.years,G=goal(Y),df=Math.pow(1+S.infl/100,Y);
+  $('hl').innerHTML=`₹${+S.target.toFixed(2)} Cr today means <em>${inr(G)}</em> in ${Y} years`;
+  $('sub').textContent=`At ${S.infl}% inflation, prices rise ${df.toFixed(2)}× over ${Y} years. That is the real size of your goal at ${S.ret}% expected return.`;
+
+  const res={};for(const k of ['lump','fixed','step']){const a=need(k);res[k]={a,inv:last(run(k,a)).inv}}
+  const pr=last(run('phase'));res.phase={a:pr.bal,inv:pr.inv};
+  const top=Math.max(...Object.values(res).map(o=>o.inv),1);
+  $('cards').innerHTML=['lump','fixed','step','phase'].map(k=>{const o=res[k];
+    const amt=k==='lump'?inr(o.a):k==='phase'?inr(o.a):full(o.a)+'<span class="s"> /mo</span>';
+    const lab=k==='lump'?'Invest once':k==='fixed'?'Every month':k==='step'?`Starting SIP, +${S.g}% a year`:`Your ${S.phases.length}-phase plan grows to`;
+    return `<button class="sc" role="tab" data-k="${k}" aria-selected="${S.k===k}"><span class="t">${TITLE[k]}<svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">${ICON[k]}</svg></span><span class="s">${lab}</span><span class="amt">${amt}</span><span class="tr"><i style="width:${(o.inv/top*100).toFixed(1)}%"></i></span><span class="s">You pay in ${inr(o.inv)}</span></button>`}).join('');
+
+  for(const k of ['lump','fixed','step','phase'])$('p-'+k).classList.toggle('on',k===S.k);
+  let st=0;S.phases.forEach((p,i)=>{const y=+p[0]||0,el=$('pc'+i);if(el)el.textContent=`Year ${st+1} to ${st+y} · pays in ${inr(y*12*(+p[1]||0))}`;st+=y});
+  const py=phYears();
+  $('phinfo').innerHTML=py===S.years?`Set the length and SIP of each phase. They cover all ${py} years.`:`Phases cover <b>${py}</b> years, but the plan is ${S.years}. Results use ${py} years.`;
+  $('stepmax').textContent=`Your SIP in the final year will be ${full(S.base*Math.pow(1+S.g/100,Math.ceil(S.years)-1))} a month.`;
+
+  const k=S.k,AY=yearsOf(k),AG=goal(AY),adf=Math.pow(1+S.infl/100,AY);
+  const rows=run(k),end=last(rows),real=end.bal/adf,hit=real>=S.target*1e7*0.9995;
+  $('kpis').innerHTML=[['Total paid in',inr(end.inv)],['Portfolio in year '+AY,inr(end.bal)],['Gains',inr(end.bal-end.inv)],["Worth in today's money",inr(real),hit?'hit':'miss']].map(([a,b,c])=>`<div class="kpi ${c||''}"><span>${a}</span><b>${b}</b></div>`).join('');
+  $('status').innerHTML=hit?`<span class="pill ok">${real-S.target*1e7<1e5?'Goal reached exactly':'Goal reached, with '+inr(real-S.target*1e7)+' to spare in today\'s money'}</span>`:`<span class="pill bad">Short by ${inr(S.target*1e7-real)} in today's money (${inr(AG-end.bal)} in year-${AY} rupees)</span>`;
+  const all=[k==='lump'?{bal:S.lump,inv:S.lump}:{bal:0,inv:0}].concat(rows);
+  const fi=1+S.infl/100;
+  chart($('ch1'),{n:all.length,series:[{v:all.map(r=>r.bal),c:'var(--teal)',fill:1},{v:all.map(r=>r.inv),c:'var(--claret)'},{v:all.map((r,i)=>r.bal/Math.pow(fi,i)),c:'var(--mute)',d:1,w:2}]});
+  $('t1').innerHTML=rows.map(r=>`<tr><td>${r.y}</td><td>${k==='lump'?'—':full(r.sip)}</td><td>${inr(r.yi)}</td><td>${inr(r.inv)}</td><td>${inr(r.bal)}</td><td>${inr(r.bal/Math.pow(fi,r.y))}</td></tr>`).join('');
+
+  // SWP with equity/debt split
+  $('corpus').disabled=S.useacc;
+  if(S.useacc){S.corpus=end.bal/1e7;$('corpus').value=S.corpus.toFixed(2)}
+  for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===S.mode);
+  for(const b of $('src').children)b.setAttribute('aria-pressed',b.dataset.src===S.src);
+  $('incwrap').style.display=S.mode==='inf'?'':'none';
+  $('cdurwrap').style.display=S.dur==='c'?'':'none';
+  $('bwrap').style.display=S.src==='bucket'?'':'none';
+  const C=S.corpus*1e7,je=mr(S.eret),jd=mr(S.dret),T=S.useacc?AY:S.years,q=S.eq/100;
+  $('eql').textContent=`Equity ${S.eq}% · ${inr(C*q)}`;$('dbl').textContent=`Debt ${100-S.eq}% · ${inr(C*(1-q))}`;$('mixe').style.width=S.eq+'%';
+  $('srch').textContent=S.src==='keep'?'Withdraw from both in proportion and rebalance back to your split every year.':S.src==='debt'?'Spend debt until it is empty, then start selling equity. Equity is never touched early.':`At the start of each year, move money from equity so debt holds ${S.byrs} years of withdrawals.`;
+  const D=S.dur==='0'?1200:Math.round((S.dur==='c'?S.cdur:+S.dur)*12);
+  const w0=C*S.pct/100;
+  P={C,w0,D,q,inc:S.mode==='inf'?1+S.inc/100:1,byrs:S.byrs,T};const sw=[];
+  const {e,d,tot,out,dz}=core(S.src,()=>1+je,()=>1+jd,(y,o)=>sw.push({y,w:o.w,today:o.w/Math.pow(fi,T+y-1),yw:o.yw,e:o.e,d:o.d,bal:o.e+o.d}));
+  P.det=[C,...sw.map(r=>r.bal)];P.out=out;
+  const bal=e+d,lastM=out||D;
+  $('kpis2').innerHTML=[['First monthly withdrawal',full(w0)],['Worth today',full(w0/Math.pow(fi,T))],['Total withdrawn',inr(tot)],[out?'Money lasts':'Left '+after(lastM),out?yl(lastM):inr(bal),out?'miss':'hit']].map(([a,b,c])=>`<div class="kpi ${c||''}"><span>${a}</span><b>${b}</b></div>`).join('');
+  $('status2').innerHTML=out?`<span class="pill bad">The money runs out after ${yl(lastM)}</span>`:S.dur==='0'?`<span class="pill ok">The money outlasts 100 years</span>`:`<span class="pill ok">${inr(bal)} is left after ${yl(lastM)} (${inr(bal/Math.pow(fi,T+lastM/12))} in today's money)</span>`;
+  const dzt=q>=1?'No debt':S.src==='keep'?'Rebalanced yearly':S.src==='bucket'?'Refilled yearly':dz?yl(dz):'Lasts the full period';
+  $('stats').innerHTML=[['Debt runs out',dzt],['Blended return at start',(q*S.eret+(1-q)*S.dret).toFixed(2)+'%'],['Equity '+after(lastM),inr(e)],['Debt '+after(lastM),inr(d)],['Equity share '+after(lastM),bal>0?Math.round(e/bal*100)+'%':'—']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  chart($('ch3'),{n:sw.length+1,series:[{v:[C,...sw.map(r=>r.bal)],c:'var(--teal)',fill:1,fo:.45},{v:[C-C*q,...sw.map(r=>r.d)],c:'var(--gold)',fill:1,fo:.7}]});
+  $('t2').innerHTML=sw.map(r=>`<tr><td>${r.y}</td><td>${full(r.w)}</td><td>${full(r.today)}</td><td>${inr(r.yw)}</td><td>${inr(r.e)}</td><td>${inr(r.d)}</td><td>${inr(r.bal)}</td></tr>`).join('');
+
+  // journey
+  const na=all.length,jn=na+sw.length,ji=all.map(r=>r.inv).concat(sw.map(()=>end.inv));
+  const gap=!S.useacc&&Math.abs(C-end.bal)>Math.max(1e5,end.bal*0.01);
+  $('jwarn').hidden=!gap;$('cwarn').hidden=!gap;
+  if(gap){const msg=`Your plan builds ${inr(end.bal)}, but withdrawals start from the ${inr(C)} you typed in the SWP section.`;
+    $('jwt').textContent=msg+' The gold line is that separate SWP.';$('cwt').textContent=msg;$('cwb').textContent=`Use ${inr(end.bal)} instead`}
+  if(gap){
+    const acc=all.map(r=>r.bal).concat(sw.map(()=>null)),sp=all.map((r,i)=>i===na-1?C:null).concat(sw.map(r=>r.bal));
+    chart($('jour'),{n:jn,fg:'var(--mute)',series:[{v:acc,c:'var(--teal)',fill:1,fo:.22,w:3},{v:sp,c:'#ffd27a',fill:1,fo:.18,w:3},{v:ji,c:'var(--claret)',w:2},{v:acc.map((v,i)=>v==null?null:v/Math.pow(fi,i)),c:'#fff',d:1,w:1.6,o:.6}],
+      marks:[{i:na-1,v:end.bal,c:'var(--claret)',t:`Plan: ${inr(end.bal)} · SWP: ${inr(C)}`}]})}
+  else{const jb=all.map(r=>r.bal).concat(sw.map(r=>r.bal));
+    chart($('jour'),{n:jn,fg:'var(--mute)',series:[{v:jb,c:'var(--teal)',fill:1,fo:.22,w:3},{v:ji,c:'var(--claret)',w:2},{v:jb.map((v,i)=>v/Math.pow(fi,i)),c:'#fff',d:1,w:1.6,o:.6}],
+      marks:[{i:na-1,v:end.bal,c:'var(--claret)',t:`Year ${AY}: ${inr(end.bal)}`}]})}
+
+  save();
+  clearTimeout(mcT);mcT=setTimeout(monte,150)}
+
+if(!S.lump){S.lump=need('lump');S.sip=need('fixed');S.base=need('step')}
+writeAll();drawPhases();
+
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.f!==undefined){S.phases[+t.dataset.i][+t.dataset.f]=parseFloat(t.value)||0;render();return}
+  readAll();render()});
+document.addEventListener('change',e=>{if(SEL.includes(e.target.id)||e.target.id==='useacc'){readAll();render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){S.k=b.dataset.k;render()}
+  else if(b.dataset.v){S.mode=b.dataset.v;render()}
+  else if(b.dataset.src){S.src=b.dataset.src;render()}
+  else if(b.id==='cwb'){S.useacc=true;$('useacc').checked=true;render()}
+  else if(b.id==='reroll'){S.seed=(Math.random()*1e9)|0;save();monte()}
+  else if(b.dataset.rm){S.phases.splice(+b.dataset.rm,1);drawPhases();render()}
+  else if(b.id==='addph'){S.phases.push([5,(S.phases.at(-1)||[0,50000])[1]]);drawPhases();render()}
+  else if(b.id==='resetph'){S.phases=DEF.phases.map(p=>[...p]);drawPhases();render()}
+  else if(b.dataset.solve){const k=b.dataset.solve;
+    if(k==='phase'){const cur=last(run('phase')).bal;if(cur>0){const f=goal(phYears())/cur;S.phases=S.phases.map(p=>[p[0],Math.ceil(p[1]*f/100)*100]);drawPhases()}}
+    else{const v=need(k);if(k==='lump')S.lump=v;if(k==='fixed')S.sip=v;if(k==='step')S.base=v}
+    writeAll();render()}});
+let rT=0;const ro=new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(render,60)});ro.observe($('jour'));ro.observe($('ch1'));ro.observe($('ch3'));ro.observe($('ch4'));
+render();
+}
+</script>
+<script data-goatcounter="https://vaishnav-wealth-planner.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

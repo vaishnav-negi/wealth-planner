@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIP Calculator with Present Value</title>
+<meta name="claude:search" content="A SIP calculator in Indian rupees that also shows what your future amount is worth in today's money. Tabs for monthly SIP with optional yearly step-up, lump sum, and phase-wise SIP, with a growth chart and year-wise table. Similar to a mutual fund SIP or lumpsum calculator with inflation adjustment.">
+<meta name="description" content="SIP, step-up SIP, lump sum and phase-wise SIP calculator that also shows the present value of your money after inflation. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vaishnav-negi.github.io/wealth-planner/sip.html">
+<meta property="og:site_name" content="Goal &amp; Retirement Planner">
+<meta property="og:title" content="SIP Calculator that shows what your money is really worth">
+<meta property="og:description" content="SIP, step-up SIP, lump sum and phase-wise SIP, with the value of your future amount in today's money. Free, no sign-up.">
+<meta property="og:image" content="https://vaishnav-negi.github.io/wealth-planner/sip-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://vaishnav-negi.github.io/wealth-planner/sip-preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff7f4,#271d19);--th:light-dark(#fff7f4,#271d19);--ink:light-dark(#1a1817,#f6ebe6);--mute:light-dark(#62514b,#c2b1aa);--teal:light-dark(#0d7680,#4fb8c1);--claret:light-dark(#990f3d,#ff7aa0);--line:light-dark(#ecc3b8,#45352e);--soft:light-dark(#f6cfc4,#3a2b25);--deep:light-dark(#5e0b27,#3c0718)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.06;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.6vw,40px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+p{margin:.3em 0}.mute{color:var(--mute)}.small{font-size:13px}
+a{color:inherit}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;font-variant-numeric:tabular-nums}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:5px}
+button{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--th)}
+th:first-child,td:first-child{text-align:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{--ink:#fff1ec;--mute:#f2c3cf;--line:rgba(255,255,255,.22);--card:rgba(255,255,255,.08);--th:#5e0b27;--soft:rgba(255,255,255,.14);--teal:#86dde3;--claret:#ffb8c8;color-scheme:dark;color:var(--ink);background:var(--deep);padding:22px 0 40px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:15px;color:var(--mute);display:flex;gap:8px;align-items:center;text-decoration:none}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.links a{font-weight:700;font-size:14px;text-decoration:none;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line)}
+.links a[aria-current]{background:var(--ink);color:#5e0b27;border-color:var(--ink)}
+.hero h1{font-size:clamp(30px,4.6vw,52px);font-weight:900;margin-top:26px;max-width:24ch}
+.hero h1 em{font-style:normal;color:var(--claret)}
+.hero h1 b{color:var(--teal);font-weight:900}
+.lead{color:var(--mute);margin:12px 0 22px;max-width:60ch;font-size:17px}
+.calc{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);gap:32px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border-color:var(--line);padding:8px 16px}
+.tabs button[aria-selected=true]{background:var(--ink);color:#5e0b27;border-color:var(--ink)}
+.f{display:grid;gap:12px}
+.r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pane{display:none}.pane.on{display:grid;gap:12px}
+.ph{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.ph .n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#5e0b27;display:grid;place-items:center;font-weight:800;font-size:13px;margin-bottom:9px}
+.ph small{grid-column:2/-1;color:var(--mute);font-size:13px}
+.ph button{padding:8px 12px;border-color:var(--line)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.res{background:rgba(0,0,0,.18);border-radius:18px;padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
+.kpi span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.kpi b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+.kpi.pv{border-left:4px solid var(--teal);padding-left:12px}
+.kpi.pv b{color:var(--teal)}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:18px 0 6px;background:var(--soft);position:relative}
+.split i{display:block;height:100%}
+.split .pvm{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;border-radius:2px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.note{margin-top:14px;padding:10px 14px;border-radius:12px;background:rgba(134,221,227,.12);color:var(--teal);font-weight:700;font-size:15px}
+svg.ch{width:100%;height:280px;display:block;margin-top:12px}
+@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.ph{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr)}.ph button{grid-column:2/-1}}
+</style>
+<header class="hero"><div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="index.html"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 18 L8 11 L12 14 L20 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Goal &amp; Retirement Planner</a>
+    <div class="links"><a href="sip.html" aria-current="page">SIP calculator</a><a href="planner.html">Goal &amp; retirement planner</a><a href="swp.html">SWP calculator</a></div>
+  </nav>
+  <h1 id="hl">₹10,000 a month for 20 years grows to <em>₹91.12 L</em>, worth <b>₹28.41 L</b> in today's money</h1>
+  <p class="lead">Every SIP calculator shows the big future number. This one also shows what that money will actually buy, after inflation.</p>
+  <div class="calc">
+    <div>
+      <div class="tabs" role="tablist" id="tabs"><button role="tab" data-k="sip">SIP</button><button role="tab" data-k="lump">Lump sum</button><button role="tab" data-k="phase">Phase-wise SIP</button></div>
+      <div class="f">
+        <div class="pane" id="p-sip">
+          <div class="r2">
+            <div><label for="sip">Monthly SIP (₹)</label><input id="sip" type="number" min="0" step="500"></div>
+            <div><label for="g">Yearly step-up (%)</label><input id="g" type="number" min="0" step="1"></div>
+          </div>
+          <p class="small mute">Leave step-up at 0 for a normal SIP.</p>
+        </div>
+        <div class="pane" id="p-lump">
+          <div><label for="lump">One-time investment (₹)</label><input id="lump" type="number" min="0" step="1000"></div>
+        </div>
+        <div class="pane" id="p-phase">
+          <div id="phases"></div>
+          <div class="btns"><button id="addph">Add phase</button><button id="resetph">Reset</button></div>
+        </div>
+        <div class="r2">
+          <div><label for="ret">Expected return (% a year)</label><input id="ret" type="number" min="0" step="0.1"></div>
+          <div id="ywrap"><label for="years">Time period (years)</label><input id="years" type="number" min="1" max="60" step="1"></div>
+        </div>
+        <div class="r2">
+          <div><label for="infl">Inflation (% a year)</label><input id="infl" type="number" min="0" step="0.1"></div>
+          <div><label for="conv">Compounding</label><select id="conv"><option value="eff">True annual</option><option value="nom">Return ÷ 12</option></select></div>
+        </div>
+        <div id="twrap"><label for="timing">SIP paid at</label><select id="timing"><option value="end">Month end</option><option value="beg">Month start</option></select></div>
+        <p class="small" style="font-weight:700;color:var(--claret)">Not investment advice. For illustration and education only.</p>
+      </div>
+    </div>
+    <div class="res">
+      <div class="kpis" id="kpis"></div>
+      <div class="split" id="split"></div>
+      <div class="key"><span><i style="background:var(--claret)"></i>Invested</span><span><i style="background:var(--teal)"></i>Returns</span><span><i style="background:#fff"></i>Today's value</span></div>
+      <p class="note" id="note"></p>
+      <svg class="ch" id="ch" role="img" aria-label="Value by year"></svg>
+      <div class="key"><span><i style="background:var(--teal)"></i>Total value</span><span><i style="background:var(--claret)"></i>Invested</span><span><i style="background:#fff;opacity:.7"></i>In today's money</span></div>
+    </div>
+  </div>
+</div></header>
+
+<style>
+.low{padding:44px 0 56px}
+.lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:36px;align-items:start}
+.why h2{margin-bottom:12px}
+.why p{max-width:56ch}
+.cta{display:inline-block;margin-top:18px;padding:12px 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none}
+.tbl{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+footer{padding:0 0 40px}
+@media(max-width:900px){.lg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="low"><div class="wrap lg">
+  <div class="why">
+    <h2>Why today's value matters</h2>
+    <p>At 6% inflation, prices roughly double every 12 years. A future crore buys much less than a crore buys today, so the big number on most calculators overstates what you'll be able to afford.</p>
+    <p>The teal figure discounts your future amount back to today's prices, so you can compare it with what things cost now.</p>
+    <a class="cta" href="planner.html">Plan a goal and your retirement →</a>
+  </div>
+  <div>
+    <h3 style="font-size:22px;margin-bottom:10px">Year-wise growth</h3>
+    <div class="tbl"><table><thead><tr><th>Year</th><th>Invested</th><th>Total value</th><th>Today's value</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
+</div></section>
+<footer><div class="wrap">
+  <p class="small mute" style="max-width:84ch"><b style="color:var(--ink)">Not investment advice.</b> Illustrative only. Assumes a constant return every year; real markets go up and down. No taxes, fees or exit loads. “Today's value” discounts an amount back to today at your inflation rate. Nothing here is guaranteed.</p>
+  <p class="small mute" style="margin-top:14px">© 2026 Vaishnav Negi. All rights reserved.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={k:'sip',sip:10000,g:0,lump:500000,ret:12,years:20,infl:6,conv:'eff',timing:'end',phases:[[5,10000],[5,20000],[10,30000]]};
+let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('sip1')||'{}'))}catch(e){S={...DEF}}
+const save=()=>{try{localStorage.setItem('sip1',JSON.stringify(S))}catch(e){}};
+const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v);
+  if(a>=1e7)return '₹'+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return '₹'+(a/1e5).toFixed(2)+' L';return '₹'+Math.round(a).toLocaleString('en-IN')};
+const ax=v=>v>=1e7?(v/1e7).toFixed(v>=1e8?0:1)+' Cr':v>=1e5?Math.round(v/1e5)+' L':Math.round(v/1e3)+'k';
+const mr=()=>S.conv==='eff'?Math.pow(1+S.ret/100,1/12)-1:S.ret/1200;
+const phY=()=>S.phases.reduce((a,p)=>a+(+p[0]||0),0);
+const phSip=m=>{let t=0;for(const p of S.phases){t+=(+p[0]||0)*12;if(m<t)return +p[1]||0}return 0};
+const yrs=()=>S.k==='phase'?phY():S.years;
+
+function run(){
+  const i=mr(),M=Math.round(yrs()*12),f=1+S.infl/100;
+  let bal=S.k==='lump'?S.lump:0,inv=bal;const rows=[];
+  for(let m=0;m<M;m++){
+    const x=S.k==='sip'?S.sip*Math.pow(1+S.g/100,Math.floor(m/12)):S.k==='phase'?phSip(m):0;
+    if(S.timing==='beg'&&S.k!=='lump'){bal+=x;bal*=1+i}else{bal*=1+i;bal+=x}
+    inv+=x;
+    if((m+1)%12===0||m===M-1){const y=Math.ceil((m+1)/12);rows.push({y,inv,bal,pv:bal/Math.pow(f,y)})}}
+  return rows}
+
+const NUM=['sip','g','lump','ret','years','infl'],SEL=['conv','timing'];
+function readAll(){for(const id of NUM)S[id]=parseFloat($(id).value)||0;for(const id of SEL)S[id]=$(id).value}
+function writeAll(){for(const id of NUM)$(id).value=S[id];for(const id of SEL)$(id).value=S[id]}
+function drawPhases(){
+  $('phases').innerHTML=S.phases.map((p,i)=>`<div class="ph"><span class="n">${i+1}</span><div><label for="py${i}">Years</label><input id="py${i}" data-i="${i}" data-f="0" type="number" min="1" step="1" value="${+p[0]||0}"></div><div><label for="ps${i}">Monthly SIP (₹)</label><input id="ps${i}" data-i="${i}" data-f="1" type="number" min="0" step="500" value="${+p[1]||0}"></div><button data-rm="${i}" aria-label="Remove phase ${i+1}" ${S.phases.length<2?'disabled':''}>Remove</button><small id="pc${i}"></small></div>`).join('')}
+
+function chart(svg,n,series){
+  const W=svg.clientWidth||600,H=280,L=56,R=12,T=14,B=28;
+  const mx=Math.max(1,...series.flatMap(s=>s.v));
+  const X=k=>L+(n<=1?0:k/(n-1))*(W-L-R),Y=v=>T+(1-v/mx)*(H-T-B);
+  let g='';
+  for(let j=0;j<=4;j++){const v=mx*j/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mute)">${j?ax(v):'0'}</text>`}
+  const st=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-L)/50))));
+  for(let k=0;k<n;k+=st)g+=`<text x="${X(k)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${k}</text>`;
+  for(const s of series){const pts=s.v.map((v,k)=>X(k)+','+Y(v)).join(' ');
+    if(s.fill)g+=`<polygon points="${X(0)},${Y(0)} ${pts} ${X(n-1)},${Y(0)}" fill="${s.c}" opacity=".2"/>`;
+    g+=`<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" stroke-linejoin="round" ${s.d?'stroke-dasharray="6 5"':''} ${s.o?'opacity="'+s.o+'"':''}/>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
+
+function render(){
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.k===S.k);
+  for(const k of ['sip','lump','phase'])$('p-'+k).classList.toggle('on',k===S.k);
+  $('ywrap').style.display=S.k==='phase'?'none':'';
+  $('twrap').style.display=S.k==='lump'?'none':'';
+  let st=0;S.phases.forEach((p,i)=>{const y=+p[0]||0,el=$('pc'+i);if(el)el.textContent=`Year ${st+1} to ${st+y} · pays in ${inr(y*12*(+p[1]||0))}`;st+=y});
+  const rows=run(),e=rows.length?rows[rows.length-1]:{inv:0,bal:0,pv:0},Y=yrs(),gain=e.bal-e.inv;
+  const what=S.k==='sip'?`${inr(S.sip)} a month${S.g?` (rising ${S.g}% a year)`:''}`:S.k==='lump'?`${inr(S.lump)} invested once`:`Your ${S.phases.length}-phase SIP`;
+  $('hl').innerHTML=`${what} for ${Y} years grows to <em>${inr(e.bal)}</em>, worth <b>${inr(e.pv)}</b> in today's money`;
+  $('kpis').innerHTML=[['Invested',inr(e.inv)],['Est. returns',inr(gain)],['Total value',inr(e.bal)],["Worth in today's money",inr(e.pv),'pv']].map(([a,b,c])=>`<div class="kpi ${c||''}"><span>${a}</span><b>${b}</b></div>`).join('');
+  const tot=Math.max(e.bal,1);
+  $('split').innerHTML=`<i style="width:${(e.inv/tot*100).toFixed(1)}%;background:var(--claret)"></i><i style="width:${(Math.max(gain,0)/tot*100).toFixed(1)}%;background:var(--teal)"></i><span class="pvm" style="left:calc(${Math.min(99,e.pv/tot*100).toFixed(1)}% - 1px)"></span>`;
+  const lost=e.bal>0?Math.round((1-e.pv/e.bal)*100):0,real=((1+S.ret/100)/(1+S.infl/100)-1)*100;
+  $('note').textContent=`Inflation takes about ${lost}% of the future amount's buying power. Your real return is about ${real.toFixed(1)}% a year, not ${S.ret}%.`;
+  const all=[{inv:S.k==='lump'?S.lump:0,bal:S.k==='lump'?S.lump:0,pv:S.k==='lump'?S.lump:0}].concat(rows);
+  chart($('ch'),all.length,[{v:all.map(r=>r.bal),c:'var(--teal)',fill:1,w:3},{v:all.map(r=>r.inv),c:'var(--claret)'},{v:all.map(r=>r.pv),c:'#fff',d:1,w:2,o:.75}]);
+  $('tb').innerHTML=rows.map(r=>`<tr><td>${r.y}</td><td>${inr(r.inv)}</td><td>${inr(r.bal)}</td><td>${inr(r.pv)}</td></tr>`).join('');
+  save()}
+
+writeAll();drawPhases();
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.f!==undefined){S.phases[+t.dataset.i][+t.dataset.f]=parseFloat(t.value)||0;render();return}
+  if(NUM.includes(t.id)){readAll();render()}});
+document.addEventListener('change',e=>{if(SEL.includes(e.target.id)){readAll();render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){S.k=b.dataset.k;render()}
+  else if(b.dataset.rm){S.phases.splice(+b.dataset.rm,1);drawPhases();render()}
+  else if(b.id==='addph'){S.phases.push([5,(S.phases.at(-1)||[0,10000])[1]]);drawPhases();render()}
+  else if(b.id==='resetph'){S.phases=DEF.phases.map(p=>[...p]);drawPhases();render()}});
+let rT=0;const ro=new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(render,60)});ro.observe($('ch'));
+render();
+}
+</script>
+<script data-goatcounter="https://vaishnav-wealth-planner.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
