@@ -196,7 +196,7 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
       <div><label for="corpus">Starting corpus (₹ crore)</label><input id="corpus" type="number" step="0.1" min="0" value="10"></div>
       <div id="cwarn" hidden style="padding:12px 14px;border-radius:12px;background:rgba(255,210,122,.14);color:#ffd27a;font-size:14px;font-weight:600"><span id="cwt"></span><br><button id="cwb" style="margin-top:8px;border-color:#ffd27a;color:#ffd27a"></button></div>
       <div class="r2">
-        <div><label for="pct">Withdraw each month (% of corpus)</label><input id="pct" type="number" step="0.05" min="0" value="0.5"></div>
+        <div><label for="pct">Withdraw each month (% of corpus)</label><input id="pct" type="number" step="0.05" min="0" value="0.25"></div>
         <div><label for="dur">Duration</label><select id="dur"><option value="10">10 years</option><option value="20">20 years</option><option value="30">30 years</option><option value="40">40 years</option><option value="c">Custom</option><option value="0">Until it runs out</option></select></div>
       </div>
       <div id="cdurwrap"><label for="cdur">Custom duration (years)</label><input id="cdur" type="number" step="1" min="1" max="100" value="15"></div>
@@ -255,16 +255,17 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
     </div>
   </div>
   <p class="small mute" style="margin-top:30px;max-width:84ch"><b style="color:var(--ink)">Not investment advice.</b> Illustrative only. The schedule, stacked chart and top figures use steady returns. The simulation draws random monthly returns that average your expected return at the swings you set, with equity and debt moving independently; real crashes are deeper and streakier, so bad-market figures are still somewhat optimistic. No taxes, fees or exit loads; moving money between equity and debt may trigger capital-gains tax in practice. “Today's value” discounts an amount back to today at your inflation rate. Nothing here is guaranteed.</p>
+  <p class="small mute" style="margin-top:14px">© 2026 Vaishnav Negi. All rights reserved.</p>
 </div></section>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const DEF={target:5,years:25,infl:6,ret:12,conv:'eff',timing:'end',k:'step',lump:0,sip:0,base:0,g:10,
-  phases:[[5,50000],[5,80000],[5,130000],[5,210000],[5,340000]],useacc:true,corpus:10,pct:0.5,sret:8,mode:'inf',inc:6,dur:'30',cdur:15,eq:40,eret:12,dret:7,src:'keep',byrs:3,evol:16,dvol:3,sims:'1000',seed:7};
+  phases:[[5,50000],[5,80000],[5,130000],[5,210000],[5,340000]],useacc:true,corpus:10,pct:0.25,sret:8,mode:'inf',inc:6,dur:'30',cdur:15,eq:40,eret:12,dret:7,src:'keep',byrs:3,evol:16,dvol:3,sims:'1000',seed:7};
 let S;
-try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('wplan2')||'{}'))}catch(e){S={...DEF}}
-const save=()=>{try{localStorage.setItem('wplan2',JSON.stringify(S))}catch(e){}};
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('wplan3')||'{}'))}catch(e){S={...DEF}}
+const save=()=>{try{localStorage.setItem('wplan3',JSON.stringify(S))}catch(e){}};
 
 const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
   if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';
