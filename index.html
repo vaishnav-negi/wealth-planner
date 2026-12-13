@@ -260,7 +260,7 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={target:5,years:25,infl:6,ret:12,conv:'nom',timing:'end',k:'step',lump:0,sip:0,base:0,g:10,
+const DEF={target:5,years:25,infl:6,ret:12,conv:'eff',timing:'end',k:'step',lump:0,sip:0,base:0,g:10,
   phases:[[5,50000],[5,80000],[5,130000],[5,210000],[5,340000]],useacc:true,corpus:10,pct:0.5,sret:8,mode:'inf',inc:6,dur:'30',cdur:15,eq:40,eret:12,dret:7,src:'keep',byrs:3,evol:16,dvol:3,sims:'1000',seed:7};
 let S;
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('wplan1')||'{}'))}catch(e){S={...DEF}}
