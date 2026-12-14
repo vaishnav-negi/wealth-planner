@@ -162,8 +162,10 @@ footer{padding:0 0 40px}
 const $=id=>document.getElementById(id);
 const DEF={k:'sip',sip:10000,g:0,lump:500000,ret:12,years:20,infl:6,conv:'eff',timing:'end',phases:[[5,10000],[5,20000],[10,30000]]};
 let S;
-try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('sip1')||'{}'))}catch(e){S={...DEF}}
-const save=()=>{try{localStorage.setItem('sip1',JSON.stringify(S))}catch(e){}};
+const today=new Date().toLocaleDateString('en-CA');
+S=JSON.parse(JSON.stringify(DEF));
+try{const v=JSON.parse(localStorage.getItem('sip2')||'null');if(v&&v.d===today&&v.s)S=Object.assign(S,v.s)}catch(e){}
+const save=()=>{try{localStorage.setItem('sip2',JSON.stringify({d:today,s:S}))}catch(e){}};
 const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v);
   if(a>=1e7)return '₹'+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return '₹'+(a/1e5).toFixed(2)+' L';return '₹'+Math.round(a).toLocaleString('en-IN')};
 const ax=v=>v>=1e7?(v/1e7).toFixed(v>=1e8?0:1)+' Cr':v>=1e5?Math.round(v/1e5)+' L':Math.round(v/1e3)+'k';

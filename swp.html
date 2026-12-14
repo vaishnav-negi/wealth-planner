@@ -187,8 +187,10 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
 const $=id=>document.getElementById(id);
 const DEF={corpus:2,infl:6,conv:'eff',pct:0.25,mode:'inf',inc:6,dur:'30',cdur:15,eq:40,eret:12,dret:7,src:'keep',byrs:3,evol:16,dvol:3,sims:'1000',seed:7};
 let S;
-try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('swp1')||'{}'))}catch(e){S={...DEF}}
-const save=()=>{try{localStorage.setItem('swp1',JSON.stringify(S))}catch(e){}};
+const today=new Date().toLocaleDateString('en-CA');
+S=JSON.parse(JSON.stringify(DEF));
+try{const v=JSON.parse(localStorage.getItem('swp2')||'null');if(v&&v.d===today&&v.s)S=Object.assign(S,v.s)}catch(e){}
+const save=()=>{try{localStorage.setItem('swp2',JSON.stringify({d:today,s:S}))}catch(e){}};
 const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
   if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';
   if(a>=1e5)return s+'₹'+(a/1e5).toFixed(2)+' L';
