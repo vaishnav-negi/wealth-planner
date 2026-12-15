@@ -76,7 +76,7 @@ a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
       <h1 id="hl">₹5 Cr today means <em>₹21.46 Cr</em> in 25 years</h1>
       <p class="lead" id="sub"></p>
       <div class="ins">
-        <div><label for="target">Goal, today's ₹ Cr</label><input id="target" type="number" step="0.1" min="0" value="5"></div>
+        <div><label for="target">Goal in today's money (₹)</label><input id="target" type="number" step="100000" min="0" inputmode="numeric"><small class="w" id="targetw" style="display:block;margin-top:4px;font-size:13px;font-weight:600;color:var(--mute)"></small></div>
         <div><label for="years">Years to invest</label><input id="years" type="number" step="1" min="1" max="60" value="25"></div>
         <div><label for="infl">Inflation %</label><input id="infl" type="number" step="0.1" min="0" value="6"></div>
         <div><label for="ret">Expected return %</label><input id="ret" type="number" step="0.1" min="0" value="12"></div>
@@ -87,7 +87,7 @@ a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
       <p class="small" style="margin-top:6px;font-weight:700;color:var(--claret)">Not investment advice. For illustration and education only.</p>
     </div>
     <div class="jc">
-      <h3>Your whole journey: build, then withdraw</h3>
+      <h3 id="jt">Your whole journey: build, then withdraw</h3>
       <svg id="jour" role="img" aria-label="Portfolio from today through accumulation and withdrawals"></svg>
       <p id="jwarn" hidden style="margin:8px 4px 0;padding:10px 12px;border-radius:10px;background:rgba(255,210,122,.14);color:#ffd27a;font-size:14px;font-weight:600"><span id="jwt"></span></p>
       <div class="key"><span><i style="background:var(--teal)"></i>Portfolio</span><span><i style="background:var(--claret)"></i>Money you put in</span><span><i style="background:#fff;opacity:.6"></i>In today's money</span></div>
@@ -154,7 +154,10 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;d
         <div><label for="g">Raise every year (%)</label><input id="g" type="number" step="1" min="0" value="10"></div></div>
         <div class="btns"><button class="pri" data-solve="step">Solve for my goal</button></div>
         <p class="small mute" id="stepmax"></p></div>
-      <div class="pane" id="p-phase"><h3>Phase-wise SIP</h3><p class="small mute" id="phinfo"></p>
+      <div class="pane" id="p-phase"><h3>Phase-wise SIP</h3>
+        <div class="r2"><div><label for="nph">Number of phases</label><input id="nph" type="number" min="1" max="10" step="1"></div>
+        <div><label for="prise">Raise SIP each phase (%)</label><input id="prise" type="number" min="0" step="5"></div></div>
+        <p class="small mute" id="phinfo"></p>
         <div id="phases"></div>
         <div class="btns"><button id="addph">Add phase</button><button class="pri" data-solve="phase">Scale to my goal</button><button id="resetph">Reset</button></div></div>
     </div>
@@ -213,7 +216,7 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
   <div class="sg">
     <div class="ctl">
       <label class="chk"><input type="checkbox" id="useacc" checked> Use the corpus from my plan above</label>
-      <div><label for="corpus">Starting corpus (₹ crore)</label><input id="corpus" type="number" step="0.1" min="0" value="10"></div>
+      <div><label for="corpus">Starting corpus (₹)</label><input id="corpus" type="number" step="100000" min="0" inputmode="numeric"><small class="w" id="corpusw" style="display:block;margin-top:4px;font-size:13px;font-weight:600;color:var(--mute)"></small></div>
       <div id="cwarn" hidden style="padding:12px 14px;border-radius:12px;background:rgba(255,210,122,.14);color:#ffd27a;font-size:14px;font-weight:600"><span id="cwt"></span><br><button id="cwb" style="margin-top:8px;border-color:#ffd27a;color:#ffd27a"></button></div>
       <div class="r2">
         <div><label for="pct">Withdraw each month (% of corpus)</label><input id="pct" type="number" step="0.05" min="0" value="0.25"></div>
@@ -282,13 +285,13 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={target:5,years:25,infl:6,ret:12,conv:'eff',timing:'end',k:'step',lump:0,sip:0,base:0,g:10,
-  phases:[[5,50000],[5,80000],[5,130000],[5,210000],[5,340000]],useacc:true,corpus:10,pct:0.25,sret:8,mode:'inf',inc:6,dur:'30',cdur:15,eq:40,eret:12,dret:7,src:'keep',byrs:3,evol:16,dvol:3,sims:'1000',seed:7};
+const DEF={target:50000000,years:25,infl:6,ret:12,conv:'eff',timing:'end',k:'step',lump:0,sip:0,base:0,g:10,
+  phases:null,nph:5,prise:60,useacc:true,corpus:100000000,pct:0.25,sret:8,mode:'inf',inc:6,dur:'30',cdur:15,eq:40,eret:12,dret:7,src:'keep',byrs:3,evol:16,dvol:3,sims:'1000',seed:7};
 let S;
 const today=new Date().toLocaleDateString('en-CA');
 S=JSON.parse(JSON.stringify(DEF));
-try{const v=JSON.parse(localStorage.getItem('wplan4')||'null');if(v&&v.d===today&&v.s)S=Object.assign(S,v.s)}catch(e){}
-const save=()=>{try{localStorage.setItem('wplan4',JSON.stringify({d:today,s:S}))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem('wplan6')||'null');if(v&&v.d===today&&v.s)S=Object.assign(S,v.s)}catch(e){}
+const save=()=>{try{localStorage.setItem('wplan6',JSON.stringify({d:today,s:S}))}catch(e){}};
 
 const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
   if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';
@@ -316,13 +319,18 @@ function run(k,amt){
   if(k==='step'){const b=amt??S.base;return sim(m=>b*Math.pow(1+S.g/100,Math.floor(m/12)),M)}
   return sim(phSip,M)}
 const yearsOf=k=>k==='phase'?phYears():S.years;
-const goal=Y=>S.target*1e7*Math.pow(1+S.infl/100,Y);
+function genPhases(){
+  const Y=Math.max(1,Math.round(S.years)||1),n=Math.max(1,Math.min(10,Y,Math.round(S.nph)||1)),b=Math.floor(Y/n),r=Y%n;
+  S.nph=n;S.phases=Array.from({length:n},(_,i)=>[b+(i<r?1:0),Math.pow(1+(S.prise||0)/100,i)]);
+  let bal=0;{const i=mr(S.ret);for(let m=0;m<Y*12;m++){const x=phSip(m);if(S.timing==='beg'){bal+=x;bal*=1+i}else{bal*=1+i;bal+=x}}}
+  const f=bal>0?goal(Y)/bal:0;S.phases=S.phases.map(p=>[p[0],Math.ceil(p[1]*f/100)*100])}
+const goal=Y=>S.target*Math.pow(1+S.infl/100,Y);
 const last=r=>r.length?r[r.length-1]:{bal:0,inv:0};
 const need=k=>{const u=last(run(k,1)).bal;return u>0?goal(S.years)/u:0};
 
-const NUM=['target','years','infl','ret','lump','sip','base','g','corpus','pct','inc','cdur','eq','eret','dret','byrs','evol','dvol'],SEL=['conv','timing','dur','sims'];
+const NUM=['nph','prise','target','years','infl','ret','lump','sip','base','g','corpus','pct','inc','cdur','eq','eret','dret','byrs','evol','dvol'],SEL=['conv','timing','dur','sims'];
 function readAll(){for(const id of NUM)S[id]=parseFloat($(id).value)||0;for(const id of SEL)S[id]=$(id).value;S.useacc=$('useacc').checked}
-function writeAll(){for(const id of NUM)$(id).value=['lump','sip','base'].includes(id)?Math.round(S[id]):S[id];for(const id of SEL)$(id).value=S[id];$('useacc').checked=S.useacc}
+function writeAll(){for(const id of NUM)$(id).value=['lump','sip','base','target','corpus'].includes(id)?Math.round(S[id]):S[id];for(const id of SEL)$(id).value=S[id];$('useacc').checked=S.useacc}
 
 function chart(svg,o){
   const W=svg.clientWidth||600,H=svg.clientHeight||280,L=56,R=14,T=22,B=28,n=o.n;
@@ -340,7 +348,9 @@ function chart(svg,o){
       if(s.fill)g+=`<polygon points="${X(sg[0])},${Y(0)} ${pts} ${X(sg.at(-1))},${Y(0)}" fill="${s.c}" opacity="${s.fo||.16}"/>`;
       g+=`<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" stroke-linejoin="round" ${s.d?'stroke-dasharray="5 5"':''} ${s.o?'opacity="'+s.o+'"':''}/>`}}
   for(const m of o.marks||[]){const x=X(m.i),right=x>W*.62;
-    g+=`<line x1="${x}" x2="${x}" y1="${T-6}" y2="${H-B}" stroke="${fg}" stroke-dasharray="3 4"/><circle cx="${x}" cy="${Y(m.v)}" r="5" fill="${m.c}" stroke="#fff" stroke-width="2"/><text x="${right?x-8:x+8}" y="${T+6}" text-anchor="${right?'end':'start'}" font-size="13" font-weight="700" fill="${m.tc||'var(--ink)'}">${m.t}</text>`}
+    g+=`<line x1="${x}" x2="${x}" y1="${T-6}" y2="${H-B}" stroke="${fg}" stroke-dasharray="3 4"/><circle cx="${x}" cy="${Y(m.v)}" r="5" fill="${m.c}" stroke="#fff" stroke-width="2"/><text x="${right?x-8:x+8}" y="${T+6}" text-anchor="${right?'end':'start'}" stroke="rgba(40,6,18,.92)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-size="13" font-weight="700" fill="${m.tc||'var(--ink)'}">${m.t}</text>`}
+  for(const r of o.regions||[]){if(r.b<=r.a)continue;const xa=X(r.a),xb=X(r.b);g+=`<text x="${(xa+xb)/2}" y="${T+30}" text-anchor="middle" stroke="rgba(40,6,18,.92)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-size="14" font-weight="800" fill="${fg}">${r.t}</text>`}
+  for(const t of o.texts||[]){const x=X(t.i),y=Math.max(T+50,Y(t.v)-12),right=x>W*.6;g+=`<text x="${right?x-6:x+6}" y="${y}" text-anchor="${right?'end':'start'}" stroke="rgba(40,6,18,.92)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-size="13" font-weight="700" fill="var(--ink)">${t.t}</text>`}
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
 
 const ICON={lump:'<circle cx="16" cy="14" r="10" fill="currentColor"/>',
@@ -398,27 +408,27 @@ function monte(){
     return `<div class="cr${s===S.src?' on':''}"><div class="h"><span>${SN[s]}${s===S.src?' (selected)':''}</span><b>${pc}%</b></div><div class="tr"><i style="width:${pc}%;background:${r.ok>=.85?'var(--teal)':r.ok>=.6?'var(--gold)':'var(--claret)'}"></i></div><span class="s">${sub}</span></div>`}).join('')}
 function render(){
   const Y=S.years,G=goal(Y),df=Math.pow(1+S.infl/100,Y);
-  $('hl').innerHTML=`₹${+S.target.toFixed(2)} Cr today means <em>${inr(G)}</em> in ${Y} years`;
+  $('hl').innerHTML=`${inr(S.target)} today means <em>${inr(G)}</em> in ${Y} years`;
   $('sub').textContent=`At ${S.infl}% inflation, prices rise ${df.toFixed(2)}× over ${Y} years. That is the real size of your goal at ${S.ret}% expected return.`;
 
   const res={};for(const k of ['lump','fixed','step']){const a=need(k);res[k]={a,inv:last(run(k,a)).inv}}
-  const pr=last(run('phase'));res.phase={a:pr.bal,inv:pr.inv};
+  const pr=last(run('phase'));res.phase={a:(S.phases[0]||[0,0])[1],inv:pr.inv};
   const top=Math.max(...Object.values(res).map(o=>o.inv),1);
   $('cards').innerHTML=['lump','fixed','step','phase'].map(k=>{const o=res[k];
-    const amt=k==='lump'?inr(o.a):k==='phase'?inr(o.a):full(o.a)+'<span class="s"> /mo</span>';
-    const lab=k==='lump'?'Invest once':k==='fixed'?'Every month':k==='step'?`Starting SIP, +${S.g}% a year`:`Your ${S.phases.length}-phase plan grows to`;
+    const amt=k==='lump'?inr(o.a):full(o.a)+'<span class="s"> /mo</span>';
+    const lab=k==='lump'?'Invest once':k==='fixed'?'Every month':k==='step'?`Starting SIP, +${S.g}% a year`:`First phase SIP, ${S.phases.length} phases, +${S.prise}% each`;
     return `<button class="sc" role="tab" data-k="${k}" aria-selected="${S.k===k}"><span class="t">${TITLE[k]}<svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">${ICON[k]}</svg></span><span class="s">${lab}</span><span class="amt">${amt}</span><span class="tr"><i style="width:${(o.inv/top*100).toFixed(1)}%"></i></span><span class="s">You pay in ${inr(o.inv)}</span></button>`}).join('');
 
   for(const k of ['lump','fixed','step','phase'])$('p-'+k).classList.toggle('on',k===S.k);
   let st=0;S.phases.forEach((p,i)=>{const y=+p[0]||0,el=$('pc'+i);if(el)el.textContent=`Year ${st+1} to ${st+y} · pays in ${inr(y*12*(+p[1]||0))}`;st+=y});
   const py=phYears();
-  $('phinfo').innerHTML=py===S.years?`Set the length and SIP of each phase. They cover all ${py} years.`:`Phases cover <b>${py}</b> years, but the plan is ${S.years}. Results use ${py} years.`;
+  $('phinfo').innerHTML=py===S.years?`${S.phases.length} phases across ${py} years. Each phase's SIP is ${S.prise}% higher than the last, scaled to reach your goal. You can edit any phase.`:`Phases cover <b>${py}</b> years, but the plan is ${S.years}. Results use ${py} years.`;
   $('stepmax').textContent=`Your SIP in the final year will be ${full(S.base*Math.pow(1+S.g/100,Math.ceil(S.years)-1))} a month.`;
 
   const k=S.k,AY=yearsOf(k),AG=goal(AY),adf=Math.pow(1+S.infl/100,AY);
-  const rows=run(k),end=last(rows),real=end.bal/adf,hit=real>=S.target*1e7*0.9995;
+  const rows=run(k),end=last(rows),real=end.bal/adf,hit=real>=S.target*0.9995;
   $('kpis').innerHTML=[['Total paid in',inr(end.inv)],['Portfolio in year '+AY,inr(end.bal)],['Gains',inr(end.bal-end.inv)],["Worth in today's money",inr(real),hit?'hit':'miss']].map(([a,b,c])=>`<div class="kpi ${c||''}"><span>${a}</span><b>${b}</b></div>`).join('');
-  $('status').innerHTML=hit?`<span class="pill ok">${real-S.target*1e7<1e5?'Goal reached exactly':'Goal reached, with '+inr(real-S.target*1e7)+' to spare in today\'s money'}</span>`:`<span class="pill bad">Short by ${inr(S.target*1e7-real)} in today's money (${inr(AG-end.bal)} in year-${AY} rupees)</span>`;
+  $('status').innerHTML=hit?`<span class="pill ok">${real-S.target<1e5?'Goal reached exactly':'Goal reached, with '+inr(real-S.target)+' to spare in today\'s money'}</span>`:`<span class="pill bad">Short by ${inr(S.target-real)} in today's money (${inr(AG-end.bal)} in year-${AY} rupees)</span>`;
   const all=[k==='lump'?{bal:S.lump,inv:S.lump}:{bal:0,inv:0}].concat(rows);
   const fi=1+S.infl/100;
   chart($('ch1'),{n:all.length,series:[{v:all.map(r=>r.bal),c:'var(--teal)',fill:1},{v:all.map(r=>r.inv),c:'var(--claret)'},{v:all.map((r,i)=>r.bal/Math.pow(fi,i)),c:'var(--mute)',d:1,w:2}]});
@@ -426,13 +436,14 @@ function render(){
 
   // SWP with equity/debt split
   $('corpus').disabled=S.useacc;
-  if(S.useacc){S.corpus=end.bal/1e7;$('corpus').value=S.corpus.toFixed(2)}
+  if(S.useacc){S.corpus=end.bal;$('corpus').value=Math.round(S.corpus)}
+  $('targetw').textContent=inr(S.target)+' in today\'s money';$('corpusw').textContent=inr(S.corpus);
   for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===S.mode);
   for(const b of $('src').children)b.setAttribute('aria-pressed',b.dataset.src===S.src);
   $('incwrap').style.display=S.mode==='inf'?'':'none';
   $('cdurwrap').style.display=S.dur==='c'?'':'none';
   $('bwrap').style.display=S.src==='bucket'?'':'none';
-  const C=S.corpus*1e7,je=mr(S.eret),jd=mr(S.dret),T=S.useacc?AY:S.years,q=S.eq/100;
+  const C=S.corpus,je=mr(S.eret),jd=mr(S.dret),T=S.useacc?AY:S.years,q=S.eq/100;
   $('eql').textContent=`Equity ${S.eq}% · ${inr(C*q)}`;$('dbl').textContent=`Debt ${100-S.eq}% · ${inr(C*(1-q))}`;$('mixe').style.width=S.eq+'%';
   $('srch').textContent=S.src==='keep'?'Withdraw from both in proportion and rebalance back to your split every year.':S.src==='debt'?'Spend debt until it is empty, then start selling equity. Equity is never touched early.':`At the start of each year, move money from equity so debt holds ${S.byrs} years of withdrawals.`;
   const D=S.dur==='0'?1200:Math.round((S.dur==='c'?S.cdur:+S.dur)*12);
@@ -454,33 +465,39 @@ function render(){
   $('jwarn').hidden=!gap;$('cwarn').hidden=!gap;
   if(gap){const msg=`Your plan builds ${inr(end.bal)}, but withdrawals start from the ${inr(C)} you typed in the SWP section.`;
     $('jwt').textContent=msg+' The gold line is that separate SWP.';$('cwt').textContent=msg;$('cwb').textContent=`Use ${inr(end.bal)} instead`}
+  const sy=out?Math.ceil(out/12):sw.length;
+  $('jt').textContent=`Build for ${AY} years, then withdraw for ${out?yl(out):sy+' years'}`;
+  const jx={regions:[{a:0,b:na-1,t:'Investing'},{a:na-1,b:jn-1,t:'Withdrawing'}],texts:[{i:jn-1,v:out?0:bal,t:out?`Money runs out in year ${AY+sy}`:`Year ${AY+sy}: ${inr(bal)} left`}]};
   if(gap){
     const acc=all.map(r=>r.bal).concat(sw.map(()=>null)),sp=all.map((r,i)=>i===na-1?C:null).concat(sw.map(r=>r.bal));
     chart($('jour'),{n:jn,fg:'var(--mute)',series:[{v:acc,c:'var(--teal)',fill:1,fo:.22,w:3},{v:sp,c:'#ffd27a',fill:1,fo:.18,w:3},{v:ji,c:'var(--claret)',w:2},{v:acc.map((v,i)=>v==null?null:v/Math.pow(fi,i)),c:'#fff',d:1,w:1.6,o:.6}],
-      marks:[{i:na-1,v:end.bal,c:'var(--claret)',t:`Plan: ${inr(end.bal)} · SWP: ${inr(C)}`}]})}
+      marks:[{i:na-1,v:end.bal,c:'var(--claret)',t:`Plan: ${inr(end.bal)} · SWP: ${inr(C)}`}],...jx})}
   else{const jb=all.map(r=>r.bal).concat(sw.map(r=>r.bal));
     chart($('jour'),{n:jn,fg:'var(--mute)',series:[{v:jb,c:'var(--teal)',fill:1,fo:.22,w:3},{v:ji,c:'var(--claret)',w:2},{v:jb.map((v,i)=>v/Math.pow(fi,i)),c:'#fff',d:1,w:1.6,o:.6}],
-      marks:[{i:na-1,v:end.bal,c:'var(--claret)',t:`Year ${AY}: ${inr(end.bal)}`}]})}
+      marks:[{i:na-1,v:end.bal,c:'var(--claret)',t:`Year ${AY}: ${inr(end.bal)}`}],...jx})}
 
   save();
   clearTimeout(mcT);mcT=setTimeout(monte,150)}
 
 if(!S.lump){S.lump=need('lump');S.sip=need('fixed');S.base=need('step')}
+if(!S.phases)genPhases();
 writeAll();drawPhases();
 
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.f!==undefined){S.phases[+t.dataset.i][+t.dataset.f]=parseFloat(t.value)||0;render();return}
-  readAll();render()});
-document.addEventListener('change',e=>{if(SEL.includes(e.target.id)||e.target.id==='useacc'){readAll();render()}});
+  readAll();
+  if(['nph','prise','years','target','infl','ret'].includes(t.id)){genPhases();drawPhases();if(t.id!=='nph')$('nph').value=S.nph}
+  render()});
+document.addEventListener('change',e=>{if(SEL.includes(e.target.id)||e.target.id==='useacc'){readAll();if(['conv','timing'].includes(e.target.id)){genPhases();drawPhases()}render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.k){S.k=b.dataset.k;render()}
   else if(b.dataset.v){S.mode=b.dataset.v;render()}
   else if(b.dataset.src){S.src=b.dataset.src;render()}
   else if(b.id==='cwb'){S.useacc=true;$('useacc').checked=true;render()}
   else if(b.id==='reroll'){S.seed=(Math.random()*1e9)|0;save();monte()}
-  else if(b.dataset.rm){S.phases.splice(+b.dataset.rm,1);drawPhases();render()}
-  else if(b.id==='addph'){S.phases.push([5,(S.phases.at(-1)||[0,50000])[1]]);drawPhases();render()}
-  else if(b.id==='resetph'){S.phases=DEF.phases.map(p=>[...p]);drawPhases();render()}
+  else if(b.dataset.rm){S.nph=Math.max(1,S.phases.length-1);genPhases();$('nph').value=S.nph;drawPhases();render()}
+  else if(b.id==='addph'){S.nph=S.phases.length+1;genPhases();$('nph').value=S.nph;drawPhases();render()}
+  else if(b.id==='resetph'){genPhases();$('nph').value=S.nph;drawPhases();render()}
   else if(b.dataset.solve){const k=b.dataset.solve;
     if(k==='phase'){const cur=last(run('phase')).bal;if(cur>0){const f=goal(phYears())/cur;S.phases=S.phases.map(p=>[p[0],Math.ceil(p[1]*f/100)*100]);drawPhases()}}
     else{const v=need(k);if(k==='lump')S.lump=v;if(k==='fixed')S.sip=v;if(k==='step')S.base=v}

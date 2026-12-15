@@ -117,7 +117,7 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
   <p class="mute" style="max-width:66ch;margin-top:8px">Enter what you have today. Split it between equity and debt, give each its own return, and choose which part pays your monthly withdrawals.</p>
   <div class="sg">
     <div class="ctl">
-      <div class="r2"><div><label for="corpus">Your corpus today (₹ crore)</label><input id="corpus" type="number" step="0.1" min="0"></div><div><label for="infl">Inflation (% a year)</label><input id="infl" type="number" step="0.1" min="0"></div></div>
+      <div class="r2"><div><label for="corpus">Your corpus today (₹)</label><input id="corpus" type="number" step="100000" min="0" inputmode="numeric"><small class="w" id="corpusw" style="display:block;margin-top:4px;font-size:13px;font-weight:600;color:var(--mute)"></small></div><div><label for="infl">Inflation (% a year)</label><input id="infl" type="number" step="0.1" min="0"></div></div>
       <div><label for="conv">Compounding</label><select id="conv"><option value="eff">True annual</option><option value="nom">Return ÷ 12</option></select></div>
       <div class="r2">
         <div><label for="pct">Withdraw each month (% of corpus)</label><input id="pct" type="number" step="0.05" min="0" value="0.25"></div>
@@ -185,12 +185,12 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={corpus:2,infl:6,conv:'eff',pct:0.25,mode:'inf',inc:6,dur:'30',cdur:15,eq:40,eret:12,dret:7,src:'keep',byrs:3,evol:16,dvol:3,sims:'1000',seed:7};
+const DEF={corpus:20000000,infl:6,conv:'eff',pct:0.25,mode:'inf',inc:6,dur:'30',cdur:15,eq:40,eret:12,dret:7,src:'keep',byrs:3,evol:16,dvol:3,sims:'1000',seed:7};
 let S;
 const today=new Date().toLocaleDateString('en-CA');
 S=JSON.parse(JSON.stringify(DEF));
-try{const v=JSON.parse(localStorage.getItem('swp2')||'null');if(v&&v.d===today&&v.s)S=Object.assign(S,v.s)}catch(e){}
-const save=()=>{try{localStorage.setItem('swp2',JSON.stringify({d:today,s:S}))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem('swp3')||'null');if(v&&v.d===today&&v.s)S=Object.assign(S,v.s)}catch(e){}
+const save=()=>{try{localStorage.setItem('swp3',JSON.stringify({d:today,s:S}))}catch(e){}};
 const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
   if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';
   if(a>=1e5)return s+'₹'+(a/1e5).toFixed(2)+' L';
@@ -202,7 +202,7 @@ const yl=m=>`${Math.floor(m/12)} yrs ${m%12} mo`;
 const after=m=>'after '+(m%12?yl(m):(m/12)+' yrs');
 const NUM=['corpus','infl','pct','inc','cdur','eq','eret','dret','byrs','evol','dvol'],SEL=['conv','dur','sims'];
 function readAll(){for(const id of NUM)S[id]=parseFloat($(id).value)||0;for(const id of SEL)S[id]=$(id).value}
-function writeAll(){for(const id of NUM)$(id).value=S[id];for(const id of SEL)$(id).value=S[id]}
+function writeAll(){for(const id of NUM)$(id).value=id==='corpus'?Math.round(S[id]):S[id];for(const id of SEL)$(id).value=S[id]}
 function chart(svg,o){
   const W=svg.clientWidth||600,H=svg.clientHeight||280,L=56,R=14,T=22,B=28,n=o.n;
   const vals=[...o.series.flatMap(s=>s.v).filter(v=>v!=null),...(o.band?o.band.hi:[])];
@@ -281,9 +281,10 @@ function render(){
   $('incwrap').style.display=S.mode==='inf'?'':'none';
   $('cdurwrap').style.display=S.dur==='c'?'':'none';
   $('bwrap').style.display=S.src==='bucket'?'':'none';
-  const fi=1+S.infl/100,C=S.corpus*1e7,je=mr(S.eret),jd=mr(S.dret),T=0,q=S.eq/100;
+  const fi=1+S.infl/100,C=S.corpus,je=mr(S.eret),jd=mr(S.dret),T=0,q=S.eq/100;
   $('eql').textContent=`Equity ${S.eq}% · ${inr(C*q)}`;$('dbl').textContent=`Debt ${100-S.eq}% · ${inr(C*(1-q))}`;$('mixe').style.width=S.eq+'%';
   $('srch').textContent=S.src==='keep'?'Withdraw from both in proportion and rebalance back to your split every year.':S.src==='debt'?'Spend debt until it is empty, then start selling equity. Equity is never touched early.':`At the start of each year, move money from equity so debt holds ${S.byrs} years of withdrawals.`;
+  $('corpusw').textContent=inr(C);
   const D=S.dur==='0'?1200:Math.round((S.dur==='c'?S.cdur:+S.dur)*12);
   const w0=C*S.pct/100;
   P={C,w0,D,q,inc:S.mode==='inf'?1+S.inc/100:1,byrs:S.byrs,T};const sw=[];
