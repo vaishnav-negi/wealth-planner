@@ -43,6 +43,9 @@ th{font-size:13px;color:var(--mute);font-weight:600;position:sticky;top:0;backgr
 th:first-child,td:first-child{text-align:left}
 .dark{color-scheme:dark;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.yrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.yrs div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.yrs b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -153,7 +156,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;d
         <div class="r2"><div><label for="base">Starting SIP (₹/month)</label><input id="base" type="number" step="500" min="0"></div>
         <div><label for="g">Raise every year (%)</label><input id="g" type="number" step="1" min="0" value="10"></div></div>
         <div class="btns"><button class="pri" data-solve="step">Solve for my goal</button></div>
-        <p class="small mute" id="stepmax"></p></div>
+        <p class="small mute" id="stepmax"></p><div id="stepyrs"></div></div>
       <div class="pane" id="p-phase"><h3>Phase-wise SIP</h3>
         <div class="r2"><div><label for="nph">Number of phases</label><input id="nph" type="number" min="1" max="10" step="1"></div>
         <div><label for="prise">Raise SIP each phase (%)</label><input id="prise" type="number" min="0" step="5"></div></div>
@@ -298,6 +301,7 @@ const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
   if(a>=1e5)return s+'₹'+(a/1e5).toFixed(2)+' L';
   return s+'₹'+Math.round(a).toLocaleString('en-IN')};
 const full=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const yrsHTML=(b,g,n)=>`<p class="small" style="margin-top:14px;font-weight:700">Your monthly SIP each year</p><div class="yrs">${Array.from({length:n},(_,i)=>`<div>Year ${i+1}<b>${full(b*Math.pow(1+g/100,i))}</b></div>`).join('')}</div>`;
 const ax=v=>v>=1e7?(v/1e7).toFixed(v>=1e8?0:1)+' Cr':v>=1e5?Math.round(v/1e5)+' L':Math.round(v/1e3)+'k';
 const mr=R=>S.conv==='eff'?Math.pow(1+R/100,1/12)-1:R/1200;
 const yl=m=>`${Math.floor(m/12)} yrs ${m%12} mo`;
@@ -423,6 +427,7 @@ function render(){
   let st=0;S.phases.forEach((p,i)=>{const y=+p[0]||0,el=$('pc'+i);if(el)el.textContent=`Year ${st+1} to ${st+y} · pays in ${inr(y*12*(+p[1]||0))}`;st+=y});
   const py=phYears();
   $('phinfo').innerHTML=py===S.years?`${S.phases.length} phases across ${py} years. Each phase's SIP is ${S.prise}% higher than the last, scaled to reach your goal. You can edit any phase.`:`Phases cover <b>${py}</b> years, but the plan is ${S.years}. Results use ${py} years.`;
+  $('stepyrs').innerHTML=yrsHTML(S.base,S.g,Math.max(1,Math.ceil(S.years)));
   $('stepmax').textContent=`Your SIP in the final year will be ${full(S.base*Math.pow(1+S.g/100,Math.ceil(S.years)-1))} a month.`;
 
   const k=S.k,AY=yearsOf(k),AG=goal(AY),adf=Math.pow(1+S.infl/100,AY);

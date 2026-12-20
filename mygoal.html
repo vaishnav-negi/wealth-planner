@@ -37,6 +37,9 @@ th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);whit
 th{font-size:13px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--th)}
 th:first-child,td:first-child{text-align:left}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.yrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.yrs div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.yrs b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -166,6 +169,7 @@ const save=()=>{try{localStorage.setItem('gap5',JSON.stringify({d:today,s:S}))}c
 const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
   if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(2)+' L';return s+'₹'+Math.round(a).toLocaleString('en-IN')};
 const full=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const yrsHTML=(b,g,n)=>`<p class="small" style="margin-top:14px;font-weight:700">Your monthly SIP each year</p><div class="yrs">${Array.from({length:n},(_,i)=>`<div>Year ${i+1}<b>${full(b*Math.pow(1+g/100,i))}</b></div>`).join('')}</div>`;
 const ax=v=>v>=1e7?(v/1e7).toFixed(v>=1e8?0:1)+' Cr':v>=1e5?Math.round(v/1e5)+' L':Math.round(v/1e3)+'k';
 const grow=(r,y)=>S.conv==='eff'?Math.pow(1+r/100,y):Math.pow(1+r/1200,12*y);
 const mr=()=>S.conv==='eff'?Math.pow(1+S.ret/100,1/12)-1:S.ret/1200;
@@ -246,7 +250,7 @@ function render(){
   rows.forEach(r=>{ex.push(existAt(r.y));nw.push(r.bal);gl.push(goalAt(r.y))});
   chart($('ch'),y+1,[{v:ex.map((v,i)=>v+nw[i]),c:'var(--teal)',fill:1,fo:.18,w:3},{v:ex,c:'var(--gold)',fill:1,fo:.35},{v:gl,c:'var(--claret)',d:1,w:2.5}]);
   $('tb').innerHTML=rows.map(r=>`<tr><td>${r.y}</td><td>${k==='lump'?'—':full(r.sip)}</td><td>${inr(existAt(r.y))}</td><td>${inr(r.bal)}</td><td>${inr(existAt(r.y)+r.bal)}</td><td>${inr(goalAt(r.y))}</td></tr>`).join('');
-  let st=0;$('phw').innerHTML=k==='phase'&&!ok?`<p class="small mute" style="margin-top:12px">${ph.map((p,i)=>{const s=`Phase ${i+1}: year ${st+1}–${st+p[0]}, ${full(res.phase.a*p[1])}/mo`;st+=p[0];return s}).join(' · ')}</p>`:'';
+  let st=0;$('phw').innerHTML=k==='step'&&!ok?yrsHTML(res.step.a,S.g,y):k==='phase'&&!ok?`<p class="small mute" style="margin-top:12px">${ph.map((p,i)=>{const s=`Phase ${i+1}: year ${st+1}–${st+p[0]}, ${full(res.phase.a*p[1])}/mo`;st+=p[0];return s}).join(' · ')}</p>`:'';
   save()}
 
 writeAll();drawRows();
