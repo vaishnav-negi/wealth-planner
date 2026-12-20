@@ -50,7 +50,7 @@ a{color:inherit}a:focus-visible{outline:3px solid var(--teal);outline-offset:3px
 
 <style>
 .tools{margin-top:-84px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .tool{display:flex;flex-direction:column;gap:12px;background:var(--card);border-radius:22px;padding:24px;text-decoration:none;border:2px solid transparent;box-shadow:0 10px 30px -18px rgba(0,0,0,.45)}
 .tool:hover{border-color:var(--ink)}
 .tool .art{height:120px;border-radius:14px;display:block}
@@ -76,6 +76,13 @@ a{color:inherit}a:focus-visible{outline:3px solid var(--teal);outline-offset:3px
     <ul><li>Inflation-adjusted goal</li><li>Compares lump sum, fixed, step-up and phase-wise SIP</li><li>Then plans withdrawals from the corpus you build</li></ul>
     <span class="go">Open planner →</span>
   </a>
+  <a class="tool" href="mygoal.html">
+    <svg class="art" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="120" fill="#5e0b27"/><rect x="40" y="62" width="60" height="50" fill="#e8b04a" opacity=".9"/><rect x="40" y="30" width="60" height="32" fill="#86dde3" opacity=".85"/><line x1="20" y1="30" x2="290" y2="30" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/><rect x="170" y="30" width="60" height="82" fill="#ffb8c8" opacity=".9"/></svg>
+    <h2>Goal gap calculator</h2>
+    <p class="q">I already have some investments. How much more do I need?</p>
+    <ul><li>Add each investment with its own return, term and tax</li><li>Shows what they'll be worth at your goal</li><li>The extra lump sum, SIP, step-up or phase-wise plan to close the gap</li></ul>
+    <span class="go">Open goal gap →</span>
+  </a>
   <a class="tool swp" href="swp.html">
     <svg class="art" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><rect width="300" height="120" fill="#0a3b40"/><path d="M10 70 C100 50 200 30 290 8 L290 112 C200 108 100 100 10 70Z" fill="#7fe3d8" opacity=".25"/><path d="M10 70 C100 62 200 54 290 46" fill="none" stroke="#7fe3d8" stroke-width="4"/><circle cx="290" cy="46" r="6" fill="#7fe3d8"/></svg>
     <h2>SWP calculator</h2>
@@ -100,11 +107,12 @@ footer{padding:20px 0 44px}
   <div class="rows">
     <div class="row"><b>"I invest ₹10,000 a month. What will I get?"</b><a href="sip.html">SIP calculator</a></div>
     <div class="row"><b>"I need ₹2 Cr for retirement. How much should I invest?"</b><a href="planner.html">Goal &amp; retirement planner</a></div>
+    <div class="row"><b>"I have ₹27 L in mutual funds, FD and PPF. How much more do I need for ₹2 Cr?"</b><a href="mygoal.html">Goal gap calculator</a></div>
     <div class="row"><b>"I'm retiring with ₹1.5 Cr. Will it last 30 years?"</b><a href="swp.html">SWP calculator</a></div>
   </div>
 </div></section>
 <footer><div class="wrap">
-  <p class="small mute" style="max-width:84ch"><b style="color:var(--ink)">Not investment advice.</b> For illustration and education only. Results assume the returns and inflation you enter; real markets go up and down. No taxes, fees or exit loads. Nothing here is guaranteed.</p>
+  <p class="small mute" style="max-width:84ch"><b style="color:var(--ink)">Not investment advice.</b> For illustration and education only. Results assume the returns and inflation you enter; real markets go up and down. Taxes are left out except in the goal gap calculator, and fees and exit loads are left out everywhere. Nothing here is guaranteed.</p>
   <p class="small mute" style="margin-top:14px">© 2026 Vaishnav Negi. All rights reserved.</p>
 </div></footer>
 <script data-goatcounter="https://vaishnav-wealth-planner.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

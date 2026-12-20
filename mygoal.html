@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goal Gap Calculator: what you have vs what you need</title>
+<meta name="claude:search" content="A goal gap calculator in Indian rupees. Enter your goal, the investments you already have with their current value and expected return, and see how much more you need to invest through a lump sum, fixed SIP, step-up SIP or phase-wise SIP. Claret page with investment rows, four plan cards, a growth chart and a table.">
+<meta name="description" content="Enter what you've already invested and its expected return, and see how much more you need to invest to reach your goal after inflation. Lump sum, SIP, step-up and phase-wise. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vaishnav-negi.github.io/wealth-planner/mygoal.html">
+<meta property="og:site_name" content="Goal &amp; Retirement Planner">
+<meta property="og:title" content="Goal Gap Calculator: how much more do you need to invest?">
+<meta property="og:description" content="Add the investments you already have, and see the gap to your goal after inflation, with lump sum, SIP, step-up and phase-wise options.">
+<meta property="og:image" content="https://vaishnav-negi.github.io/wealth-planner/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff7f4,#271d19);--th:light-dark(#fff7f4,#271d19);--ink:light-dark(#1a1817,#f6ebe6);--mute:light-dark(#62514b,#c2b1aa);--teal:light-dark(#0d7680,#4fb8c1);--claret:light-dark(#990f3d,#ff7aa0);--line:light-dark(#ecc3b8,#45352e);--soft:light-dark(#f6cfc4,#3a2b25);--deep:light-dark(#5e0b27,#3c0718);--gold:light-dark(#b57900,#ffd27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.06;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.6vw,40px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+p{margin:.3em 0}.mute{color:var(--mute)}.small{font-size:13px}
+a{color:inherit}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;font-variant-numeric:tabular-nums}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:5px}
+button{min-height:44px;padding:9px 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.w{display:block;margin-top:4px;font-size:13px;font-weight:600;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--th)}
+th:first-child,td:first-child{text-align:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{--ink:#fff1ec;--mute:#f2c3cf;--line:rgba(255,255,255,.22);--card:rgba(255,255,255,.08);--claret:#ffb8c8;--teal:#86dde3;color-scheme:dark;color:var(--ink);background:var(--deep);padding:22px 0 36px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:15px;color:var(--mute);display:flex;gap:8px;align-items:center;text-decoration:none}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.links a{font-weight:700;font-size:14px;text-decoration:none;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line)}
+.links a[aria-current]{background:var(--ink);color:#5e0b27;border-color:var(--ink)}
+.hero h1{font-size:clamp(30px,4.6vw,52px);font-weight:900;margin-top:26px;max-width:26ch}
+.hero h1 em{font-style:normal;color:var(--claret)}.hero h1 b{color:var(--teal);font-weight:900}
+.lead{color:var(--mute);margin:12px 0 22px;max-width:62ch;font-size:17px}
+.hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:start}
+.ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bars{background:rgba(0,0,0,.18);border-radius:18px;padding:20px}
+.bar{margin:12px 0}
+.bar .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.bar .h b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.tr{height:14px;background:rgba(255,255,255,.12);border-radius:7px;overflow:hidden;display:flex;margin-top:6px}
+.tr i{display:block;height:100%}
+.verdict{margin-top:16px;padding:12px 16px;border-radius:12px;font-weight:700}
+.verdict.ok{background:rgba(134,221,227,.14);color:var(--teal)}
+.verdict.bad{background:rgba(255,184,200,.14);color:var(--claret)}
+@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero"><div class="wrap">
+  <nav class="nav">
+    <a class="brand" href="index.html"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 18 L8 11 L12 14 L20 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Goal &amp; Retirement Planner</a>
+    <div class="links"><a href="sip.html">SIP calculator</a><a href="planner.html">Goal &amp; retirement planner</a><a href="mygoal.html" aria-current="page">Goal gap</a><a href="swp.html">SWP calculator</a></div>
+  </nav>
+  <h1 id="hl">Your goal needs ₹6.41 Cr. You'll have ₹1.95 Cr. Invest <b>₹49,000 a month</b> to close the gap.</h1>
+  <p class="lead">Add what you've already invested. It keeps growing on its own, so you only need new money for the gap that's left.</p>
+  <div class="hg">
+    <div class="ins">
+      <div style="grid-column:1/-1"><label for="target">Goal in today's money (₹)</label><input id="target" type="number" min="0" step="100000" inputmode="numeric"><small class="w" id="targetw"></small></div>
+      <div><label for="years">Years to goal</label><input id="years" type="number" min="1" max="60" step="1"></div>
+      <div><label for="infl">Inflation (% a year)</label><input id="infl" type="number" min="0" step="0.1"></div>
+      <div><label for="ret">Return on new SIP / lump sum (%)</label><input id="ret" type="number" min="0" step="0.1"></div>
+      <div><label for="ntax">Tax on profit of new SIP / lump sum (%)</label><input id="ntax" type="number" min="0" max="100" step="0.5"><small class="w">12.5 for equity funds · your slab for FD · 0 to ignore</small></div>
+      <div><label for="conv">Compounding</label><select id="conv"><option value="eff">True annual</option><option value="nom">Return ÷ 12</option></select></div>
+      <p class="small" style="grid-column:1/-1;font-weight:700;color:var(--claret)">Not investment advice. For illustration and education only.</p>
+    </div>
+    <div class="bars">
+      <h3 style="font-size:18px;color:var(--mute)">At the goal date</h3>
+      <div id="bars"></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+  </div>
+</div></header>
+
+<style>
+.sec{padding:40px 0}
+.inv{background:var(--card);border-radius:22px;padding:22px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.8fr);gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .fv{font-weight:800;font-variant-numeric:tabular-nums;padding-top:30px}
+.row .fv span{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.row button{border-color:var(--line);padding:8px 12px;margin-top:25px}
+.tot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;font-weight:800;font-size:18px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:1100px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row .nm{grid-column:1/-1}.row .fv{padding-top:4px}.row button{margin-top:0}}
+</style>
+<section class="sec"><div class="wrap">
+  <h2>What you already have</h2>
+  <p class="mute" style="max-width:66ch;margin:8px 0 16px">Add each investment with its value today, expected return, how many years it runs, and the tax on its gains. Leave the term blank if it runs until your goal.</p>
+  <div class="inv">
+    <div id="rows"></div>
+    <div class="btns"><button id="addrow">Add investment</button></div>
+    <div class="tot"><span id="tot1"></span><span id="tot2"></span></div>
+  </div>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.sc{text-align:left;border-radius:18px;border:2px solid transparent;background:var(--card);padding:18px;display:grid;gap:6px;align-content:start;font-weight:400}
+.sc:hover{border-color:var(--line)}
+.sc[aria-selected=true]{border-color:var(--ink);box-shadow:0 8px 0 -2px var(--ink)}
+.sc .t{font-weight:800;font-size:17px}
+.sc .amt{font-size:clamp(22px,2.6vw,30px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.sc .s{font-size:13px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:700px;margin-top:18px}
+.panel{background:var(--card);border-radius:22px;padding:22px;margin-top:22px}
+svg.ch{width:100%;height:300px;display:block;margin-top:10px}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tbl{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+footer{padding:10px 0 44px}
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.cards{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <h2>Four ways to close the gap</h2>
+  <p class="mute" id="gapline" style="max-width:66ch;margin-top:8px"></p>
+  <div class="opts">
+    <div><label for="g">Step-up: raise SIP yearly (%)</label><input id="g" type="number" min="0" step="1"></div>
+    <div><label for="nph">Phase-wise: number of phases</label><input id="nph" type="number" min="1" max="10" step="1"></div>
+    <div><label for="prise">Raise SIP each phase (%)</label><input id="prise" type="number" min="0" step="5"></div>
+  </div>
+  <div class="cards" role="tablist" id="cards"></div>
+  <div class="panel">
+    <h3 id="ct" style="font-size:20px"></h3>
+    <svg class="ch" id="ch" role="img" aria-label="Your investments and new investment growing towards the goal"></svg>
+    <div class="key"><span><i style="background:var(--gold)"></i>What you already have</span><span><i style="background:var(--teal)"></i>Plus new investment</span><span><i style="background:var(--claret)"></i>Goal (rises with inflation)</span></div>
+    <details><summary>Year-wise schedule</summary>
+      <div class="tbl"><table><thead><tr><th>Year</th><th>New monthly SIP</th><th>Existing investments</th><th>New investment</th><th>Total</th><th>Goal that year</th></tr></thead><tbody id="tb"></tbody></table></div>
+    </details>
+    <div id="phw"></div>
+  </div>
+</div></section>
+<footer><div class="wrap">
+  <p class="small mute" style="max-width:84ch"><b style="color:var(--ink)">Not investment advice.</b> Illustrative only. Each investment grows at the constant return you enter; real returns vary. Tax is taken either from the profit at the end of the term (like mutual funds and shares) or from the interest every year (like FDs and bonds), as you choose for each investment; money reinvested after a term is taxed at your new-investment tax rate. This is a simplification of real tax rules. When an investment matures before the goal, its after-tax value is either reinvested at the return you enter for it (blank means your return on new investment) or kept as cash with no growth, as you choose for each one. No fees or exit loads. The goal grows at your inflation rate. Nothing here is guaranteed.</p>
+  <p class="small mute" style="margin-top:14px">© 2026 Vaishnav Negi. All rights reserved.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF={target:20000000,years:20,infl:6,ret:12,ntax:12.5,conv:'eff',g:10,nph:4,prise:50,k:'fixed',
+  inv:[['Mutual funds',1500000,12,0,12.5,'re','end'],['Fixed deposit',500000,7,3,30,'re','yearly'],['PPF',300000,7.1,15,0,'re','end'],['EPF',400000,8.25,0,0,'re','end']]};
+const today=new Date().toLocaleDateString('en-CA');
+let S=JSON.parse(JSON.stringify(DEF));
+try{const v=JSON.parse(localStorage.getItem('gap5')||'null');if(v&&v.d===today&&v.s)S=Object.assign(S,v.s)}catch(e){}
+const save=()=>{try{localStorage.setItem('gap5',JSON.stringify({d:today,s:S}))}catch(e){}};
+const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
+  if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(2)+' L';return s+'₹'+Math.round(a).toLocaleString('en-IN')};
+const full=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const ax=v=>v>=1e7?(v/1e7).toFixed(v>=1e8?0:1)+' Cr':v>=1e5?Math.round(v/1e5)+' L':Math.round(v/1e3)+'k';
+const grow=(r,y)=>S.conv==='eff'?Math.pow(1+r/100,y):Math.pow(1+r/1200,12*y);
+const mr=()=>S.conv==='eff'?Math.pow(1+S.ret/100,1/12)-1:S.ret/1200;
+const Y=()=>Math.max(1,Math.round(S.years)||1);
+const goalAt=y=>S.target*Math.pow(1+S.infl/100,y);
+const reR=r=>{const x=parseFloat(r[7]);return isNaN(x)?S.ret:x};
+function rowAt(r,y){const v=+r[1]||0,ret=+r[2]||0,Y0=Y(),t=Math.min(Y0,Math.max(0,Math.round(+r[3]||0)))||Y0,tx=Math.min(100,+r[4]||0)/100;
+  const yr=r[6]==='yearly',nt=Math.min(100,S.ntax||0)/100;
+  if(y<t)return yr?v*grow(ret*(1-tx),y):v*grow(ret,y);
+  const An=yr?v*grow(ret*(1-tx),t):v+(v*grow(ret,t)-v)*(1-tx);if(r[5]==='cash')return An;const B=An*grow(reR(r),y-t);
+  return y>=Y0?An+(B-An)*(1-nt):B}
+const existAt=y=>S.inv.reduce((a,r)=>a+rowAt(r,y),0);
+const termOf=r=>Math.min(Y(),Math.max(0,Math.round(+r[3]||0)))||Y();
+
+function phases(){const y=Y(),n=Math.max(1,Math.min(10,y,Math.round(S.nph)||1)),b=Math.floor(y/n),r=y%n;
+  return Array.from({length:n},(_,i)=>[b+(i<r?1:0),Math.pow(1+(S.prise||0)/100,i)])}
+function sipAt(k,m,amt,ph){if(k==='fixed')return amt;if(k==='step')return amt*Math.pow(1+S.g/100,Math.floor(m/12));
+  if(k==='phase'){let t=0;for(const p of ph){t+=p[0]*12;if(m<t)return amt*p[1]}}return 0}
+function sim(k,amt,ph){const i=mr(),M=Y()*12;let bal=k==='lump'?amt:0,inv=bal;const rows=[];
+  for(let m=0;m<M;m++){const x=sipAt(k,m,amt,ph);bal=bal*(1+i)+x;inv+=x;
+    if((m+1)%12===0)rows.push({y:(m+1)/12,bal,inv,sip:x})}return rows}
+const net=r=>r.inv+(r.bal-r.inv)*(1-Math.min(100,S.ntax||0)/100);
+function solve(k,gap,ph){if(gap<=0)return 0;const u=sim(k,1,ph);return gap/net(u[u.length-1])}
+
+const NUM=['target','years','infl','ret','ntax','g','nph','prise'],SEL=['conv'];
+function readAll(){for(const id of NUM)S[id]=parseFloat($(id).value)||0;for(const id of SEL)S[id]=$(id).value}
+function writeAll(){for(const id of NUM)$(id).value=id==='target'?Math.round(S[id]):S[id];for(const id of SEL)$(id).value=S[id]}
+function drawRows(){$('rows').innerHTML=S.inv.map((r,i)=>`<div class="row">
+  <div class="nm"><label for="n${i}">Investment</label><input id="n${i}" data-i="${i}" data-f="0" type="text" value="${esc(r[0])}"></div>
+  <div><label for="v${i}">Value today (₹)</label><input id="v${i}" data-i="${i}" data-f="1" type="number" min="0" step="10000" inputmode="numeric" value="${Math.round(+r[1]||0)}"><small class="w" id="vw${i}"></small></div>
+  <div><label for="r${i}">Return (%)</label><input id="r${i}" data-i="${i}" data-f="2" type="number" min="0" step="0.1" value="${+r[2]||0}"></div>
+  <div><label for="t${i}">Term (years)</label><input id="t${i}" data-i="${i}" data-f="3" type="number" min="0" step="1" value="${+r[3]||''}" placeholder="Till goal"></div>
+  <div><label for="x${i}">Tax on gains (%)</label><input id="x${i}" data-i="${i}" data-f="4" type="number" min="0" max="100" step="0.5" value="${+r[4]||0}"></div>
+  <div><label for="y${i}">Tax is charged</label><select id="y${i}" data-i="${i}" data-f="6"><option value="end"${r[6]!=='yearly'?' selected':''}>At the end</option><option value="yearly"${r[6]==='yearly'?' selected':''}>Every year</option></select></div>
+  <div><label for="a${i}">After the term</label><select id="a${i}" data-i="${i}" data-f="5"><option value="re"${r[5]!=='cash'?' selected':''}>Reinvest it</option><option value="cash"${r[5]==='cash'?' selected':''}>Keep as cash</option></select></div>
+  <div><label for="rr${i}">Reinvest return (%)</label><input id="rr${i}" type="number" step="0.1" data-i="${i}" data-f="7" value="${r[7]??''}"></div>
+  <div class="fv" id="fv${i}"></div>
+  <button data-rm="${i}" aria-label="Remove investment ${i+1}">Remove</button></div>`).join('')}
+
+function chart(svg,n,series){
+  const W=svg.clientWidth||600,H=300,L=58,R=12,T=14,B=28;
+  const mx=Math.max(1,...series.flatMap(s=>s.v));
+  const X=k=>L+(n<=1?0:k/(n-1))*(W-L-R),Yp=v=>T+(1-v/mx)*(H-T-B);let g='';
+  for(let j=0;j<=4;j++){const v=mx*j/4,y=Yp(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mute)">${j?ax(v):'0'}</text>`}
+  const st=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-L)/50))));
+  for(let k=0;k<n;k+=st)g+=`<text x="${X(k)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${k}</text>`;
+  for(const s of series){const pts=s.v.map((v,k)=>X(k)+','+Yp(v)).join(' ');
+    if(s.fill)g+=`<polygon points="${X(0)},${Yp(0)} ${pts} ${X(n-1)},${Yp(0)}" fill="${s.c}" opacity="${s.fo}"/>`;
+    g+=`<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" stroke-linejoin="round" ${s.d?'stroke-dasharray="6 5"':''}/>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
+
+const TITLE={lump:'Lump sum',fixed:'Fixed SIP',step:'Step-up SIP',phase:'Phase-wise SIP'};
+function render(){
+  const y=Y(),G=goalAt(y),E=existAt(y),gap=G-E,ph=phases();
+  $('targetw').textContent=inr(S.target)+" in today's money";
+  let et=0;S.inv.forEach((r,i)=>{const v=+r[1]||0,f=rowAt(r,y),t=termOf(r);et+=v;
+    const w=$('vw'+i);if(w)w.textContent=inr(v);const re=$('rr'+i);if(re){re.placeholder=`Same: ${S.ret}`;re.disabled=r[5]==='cash'||termOf(r)>=y}const fe=$('fv'+i);if(fe)fe.innerHTML=`${inr(f)}<span>at goal, after tax${t<y?` · matures in year ${t}, then ${r[5]==='cash'?'kept as cash':`reinvested at ${reR(r)}%`}`:''}</span>`});
+  $('tot1').textContent=`Total today: ${inr(et)}`;$('tot2').textContent=`Worth ${inr(E)} at the goal, after tax`;
+  const top=Math.max(G,E,1);
+  $('bars').innerHTML=`<div class="bar"><div class="h"><span>Your goal will cost</span><b>${inr(G)}</b></div><div class="tr"><i style="width:${(G/top*100).toFixed(1)}%;background:var(--claret)"></i></div></div>
+    <div class="bar"><div class="h"><span>What you have will grow to</span><b>${inr(E)}</b></div><div class="tr"><i style="width:${(E/top*100).toFixed(1)}%;background:#ffd27a"></i></div></div>
+    <div class="bar"><div class="h"><span>${gap>0?'Gap to fill':'Surplus'}</span><b>${inr(Math.abs(gap))}</b></div><div class="tr"><i style="width:${(Math.abs(gap)/top*100).toFixed(1)}%;background:var(--teal)"></i></div></div>`;
+  const res={};for(const k of ['lump','fixed','step','phase']){const a=solve(k,gap,ph);const r=sim(k,a,ph);res[k]={a,inv:r.length?r[r.length-1].inv:0}}
+  const ok=gap<=0;
+  $('verdict').className='verdict '+(ok?'ok':'bad');
+  $('verdict').textContent=ok?`You're on track. What you have already covers the goal, with ${inr(-gap)} to spare (${inr(-gap/Math.pow(1+S.infl/100,y))} in today's money). No new investment needed.`
+    :`You need ${inr(gap)} more by year ${y}. That's ${full(res.fixed.a)} a month as a fixed SIP, or ${inr(res.lump.a)} invested once today.`;
+  $('hl').innerHTML=ok?`Your goal needs ${inr(G)}. What you have will grow to <b>${inr(E)}</b>. You're already on track.`
+    :`Your goal needs ${inr(G)}. You'll have ${inr(E)}. Invest <b>${full(res.fixed.a)} a month</b> to close the gap.`;
+  $('gapline').textContent=ok?'No gap to close: every plan below needs ₹0.':`Each card shows the new investment that fills the ${inr(gap)} gap, at ${S.ret}% a year.`;
+  $('cards').innerHTML=['lump','fixed','step','phase'].map(k=>{const o=res[k];
+    const lab=k==='lump'?'Invest once, today':k==='fixed'?'Every month':k==='step'?`Starting SIP, +${S.g}% a year`:`First phase SIP, ${ph.length} phases, +${S.prise}% each`;
+    const amt=k==='lump'?inr(o.a):full(o.a*(k==='phase'?ph[0][1]:1))+'<span class="s"> /mo</span>';
+    return `<button class="sc" role="tab" data-k="${k}" aria-selected="${S.k===k}"><span class="t">${TITLE[k]}</span><span class="s">${lab}</span><span class="amt">${amt}</span><span class="s">You pay in ${inr(o.inv)}</span></button>`}).join('');
+  const k=S.k,rows=sim(k,res[k].a,ph);
+  $('ct').textContent=`${TITLE[k]}: what you have, plus new investment, against your goal`;
+  const ex=[existAt(0)],nw=[k==='lump'?res.lump.a:0],gl=[S.target];
+  rows.forEach(r=>{ex.push(existAt(r.y));nw.push(r.bal);gl.push(goalAt(r.y))});
+  chart($('ch'),y+1,[{v:ex.map((v,i)=>v+nw[i]),c:'var(--teal)',fill:1,fo:.18,w:3},{v:ex,c:'var(--gold)',fill:1,fo:.35},{v:gl,c:'var(--claret)',d:1,w:2.5}]);
+  $('tb').innerHTML=rows.map(r=>`<tr><td>${r.y}</td><td>${k==='lump'?'—':full(r.sip)}</td><td>${inr(existAt(r.y))}</td><td>${inr(r.bal)}</td><td>${inr(existAt(r.y)+r.bal)}</td><td>${inr(goalAt(r.y))}</td></tr>`).join('');
+  let st=0;$('phw').innerHTML=k==='phase'&&!ok?`<p class="small mute" style="margin-top:12px">${ph.map((p,i)=>{const s=`Phase ${i+1}: year ${st+1}–${st+p[0]}, ${full(res.phase.a*p[1])}/mo`;st+=p[0];return s}).join(' · ')}</p>`:'';
+  save()}
+
+writeAll();drawRows();
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.f!==undefined){const i=+t.dataset.i,f=+t.dataset.f;S.inv[i][f]=f===0||f>=5?t.value:(parseFloat(t.value)||0);render();return}
+  if(NUM.includes(t.id)){readAll();render()}});
+document.addEventListener('change',e=>{if(SEL.includes(e.target.id)){readAll();render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){S.k=b.dataset.k;render()}
+  else if(b.dataset.rm){S.inv.splice(+b.dataset.rm,1);drawRows();render()}
+  else if(b.id==='addrow'){S.inv.push(['New investment',100000,10,0,0,'re','end']);drawRows();render()}});
+let rT=0;const ro=new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(render,60)});ro.observe($('ch'));
+render();
+}
+</script>
+<script data-goatcounter="https://vaishnav-wealth-planner.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
