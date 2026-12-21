@@ -325,10 +325,19 @@ function run(k,amt){
 const yearsOf=k=>k==='phase'?phYears():S.years;
 function genPhases(){
   const Y=Math.max(1,Math.round(S.years)||1),n=Math.max(1,Math.min(10,Y,Math.round(S.nph)||1)),b=Math.floor(Y/n),r=Y%n;
-  S.nph=n;S.phases=Array.from({length:n},(_,i)=>[b+(i<r?1:0),Math.pow(1+(S.prise||0)/100,i)]);
+  S.nph=n;S.plock=-1;S.phases=Array.from({length:n},(_,i)=>[b+(i<r?1:0),Math.pow(1+(S.prise||0)/100,i)]);
   let bal=0;{const i=mr(S.ret);for(let m=0;m<Y*12;m++){const x=phSip(m);if(S.timing==='beg'){bal+=x;bal*=1+i}else{bal*=1+i;bal+=x}}}
   const f=bal>0?goal(Y)/bal:0;S.phases=S.phases.map(p=>[p[0],Math.ceil(p[1]*f/100)*100])}
 const goal=Y=>S.target*Math.pow(1+S.infl/100,Y);
+function adjustAfter(i){const L=Math.max(i,S.plock??-1);S.plock=L;const P=S.phases,n=P.length,c=n-1-L;if(c<=0)return;
+  const Y=Math.max(1,Math.round(S.years)||1);let used=0;for(let j=0;j<=L;j++)used+=+P[j][0]||0;
+  const R=Math.max(0,Y-used),b=Math.floor(R/c),r=R%c;for(let k=0;k<c;k++)P[L+1+k][0]=b+(k<r?1:0);
+  const fv=sips=>{const i=mr(S.ret);let bal=0,m=0;P.forEach((p,j)=>{for(let q=0;q<(+p[0]||0)*12;q++,m++){const x=sips(j);if(S.timing==='beg'){bal+=x;bal*=1+i}else{bal*=1+i;bal+=x}}});return bal};
+  const tot=Math.max(used,Y)>used?Y:used;
+  const g=Math.pow(1+(S.prise||0)/100,1),fix=fv(j=>j<=L?+P[j][1]||0:0),unit=fv(j=>j>L?Math.pow(g,j-L-1):0);
+  let base=R>0&&unit>0?(goal(tot)-fix)/unit:0;if(base<0)base=0;
+  for(let k=0;k<c;k++)P[L+1+k][1]=R>0?Math.ceil(base*Math.pow(g,k)/100)*100:0;
+  for(let j=L+1;j<n;j++){const a=$('py'+j),b2=$('ps'+j);if(a)a.value=P[j][0];if(b2)b2.value=P[j][1]}}
 const last=r=>r.length?r[r.length-1]:{bal:0,inv:0};
 const need=k=>{const u=last(run(k,1)).bal;return u>0?goal(S.years)/u:0};
 
@@ -426,7 +435,7 @@ function render(){
   for(const k of ['lump','fixed','step','phase'])$('p-'+k).classList.toggle('on',k===S.k);
   let st=0;S.phases.forEach((p,i)=>{const y=+p[0]||0,el=$('pc'+i);if(el)el.textContent=`Year ${st+1} to ${st+y} · pays in ${inr(y*12*(+p[1]||0))}`;st+=y});
   const py=phYears();
-  $('phinfo').innerHTML=py===S.years?`${S.phases.length} phases across ${py} years. Each phase's SIP is ${S.prise}% higher than the last, scaled to reach your goal. You can edit any phase.`:`Phases cover <b>${py}</b> years, but the plan is ${S.years}. Results use ${py} years.`;
+  $('phinfo').innerHTML=py===S.years?`${S.phases.length} phases across ${py} years. Each phase's SIP is ${S.prise}% higher than the last, scaled to reach your goal. Change any phase's years or SIP and the phases after it adjust to still reach your goal.`:`Phases cover <b>${py}</b> years, but the plan is ${S.years}. Results use ${py} years.`;
   $('stepyrs').innerHTML=yrsHTML(S.base,S.g,Math.max(1,Math.ceil(S.years)));
   $('stepmax').textContent=`Your SIP in the final year will be ${full(S.base*Math.pow(1+S.g/100,Math.ceil(S.years)-1))} a month.`;
 
@@ -489,7 +498,7 @@ if(!S.phases)genPhases();
 writeAll();drawPhases();
 
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.f!==undefined){S.phases[+t.dataset.i][+t.dataset.f]=parseFloat(t.value)||0;render();return}
+  if(t.dataset.f!==undefined){S.phases[+t.dataset.i][+t.dataset.f]=parseFloat(t.value)||0;adjustAfter(+t.dataset.i);render();return}
   readAll();
   if(['nph','prise','years','target','infl','ret'].includes(t.id)){genPhases();drawPhases();if(t.id!=='nph')$('nph').value=S.nph}
   render()});
@@ -504,7 +513,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='addph'){S.nph=S.phases.length+1;genPhases();$('nph').value=S.nph;drawPhases();render()}
   else if(b.id==='resetph'){genPhases();$('nph').value=S.nph;drawPhases();render()}
   else if(b.dataset.solve){const k=b.dataset.solve;
-    if(k==='phase'){const cur=last(run('phase')).bal;if(cur>0){const f=goal(phYears())/cur;S.phases=S.phases.map(p=>[p[0],Math.ceil(p[1]*f/100)*100]);drawPhases()}}
+    if(k==='phase'){const cur=last(run('phase')).bal;if(cur>0){const f=goal(phYears())/cur;S.phases=S.phases.map(p=>[p[0],Math.ceil(p[1]*f/100)*100]);S.plock=-1;drawPhases()}}
     else{const v=need(k);if(k==='lump')S.lump=v;if(k==='fixed')S.sip=v;if(k==='step')S.base=v}
     writeAll();render()}});
 let rT=0;const ro=new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(render,60)});ro.observe($('jour'));ro.observe($('ch1'));ro.observe($('ch3'));ro.observe($('ch4'));
