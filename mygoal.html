@@ -148,7 +148,7 @@ footer{padding:10px 0 44px}
     <details><summary>Year-wise schedule</summary>
       <div class="tbl"><table><thead><tr><th>Year</th><th>New monthly SIP</th><th>Existing investments</th><th>New investment</th><th>Total</th><th>Goal that year</th></tr></thead><tbody id="tb"></tbody></table></div>
     </details>
-    <div id="phw"></div>
+    <div id="phw"></div><div id="phe"></div>
   </div>
 </div></section>
 <footer><div class="wrap">
@@ -164,11 +164,11 @@ const DEF={target:20000000,years:20,infl:6,ret:12,ntax:12.5,conv:'eff',g:10,nph:
   inv:[['Mutual funds',1500000,12,0,12.5,'re','end'],['Fixed deposit',500000,7,3,30,'re','yearly'],['PPF',300000,7.1,15,0,'re','end'],['EPF',400000,8.25,0,0,'re','end']]};
 const today=new Date().toLocaleDateString('en-CA');
 let S=JSON.parse(JSON.stringify(DEF));
-try{const v=JSON.parse(localStorage.getItem('gap5')||'null');if(v&&v.d===today&&v.s)S=Object.assign(S,v.s)}catch(e){}
-const save=()=>{try{localStorage.setItem('gap5',JSON.stringify({d:today,s:S}))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem('gap6')||'null');if(v&&v.d===today&&v.s)S=Object.assign(S,v.s)}catch(e){}
+const save=()=>{try{localStorage.setItem('gap6',JSON.stringify({d:today,s:S}))}catch(e){}};
 const inr=v=>{if(!isFinite(v))return '—';const a=Math.abs(v),s=v<0?'−':'';
   if(a>=1e7)return s+'₹'+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(2)+' L';return s+'₹'+Math.round(a).toLocaleString('en-IN')};
-const full=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+const full=v=>isFinite(v)?'₹'+Math.round(v).toLocaleString('en-IN'):'—';
 const yrsHTML=(b,g,n)=>`<p class="small" style="margin-top:14px;font-weight:700">Your monthly SIP each year</p><div class="yrs">${Array.from({length:n},(_,i)=>`<div>Year ${i+1}<b>${full(b*Math.pow(1+g/100,i))}</b></div>`).join('')}</div>`;
 const ax=v=>v>=1e7?(v/1e7).toFixed(v>=1e8?0:1)+' Cr':v>=1e5?Math.round(v/1e5)+' L':Math.round(v/1e3)+'k';
 const grow=(r,y)=>S.conv==='eff'?Math.pow(1+r/100,y):Math.pow(1+r/1200,12*y);
@@ -185,7 +185,8 @@ const existAt=y=>S.inv.reduce((a,r)=>a+rowAt(r,y),0);
 const termOf=r=>Math.min(Y(),Math.max(0,Math.round(+r[3]||0)))||Y();
 
 function phases(){const y=Y(),n=Math.max(1,Math.min(10,y,Math.round(S.nph)||1)),b=Math.floor(y/n),r=y%n;
-  return Array.from({length:n},(_,i)=>[b+(i<r?1:0),Math.pow(1+(S.prise||0)/100,i)])}
+  const cu=Array.isArray(S.phy)&&S.phy.length===n;
+  return Array.from({length:n},(_,i)=>[cu?Math.max(0,Math.round(+S.phy[i]||0)):b+(i<r?1:0),Math.pow(1+(S.prise||0)/100,i)])}
 function sipAt(k,m,amt,ph){if(k==='fixed')return amt;if(k==='step')return amt*Math.pow(1+S.g/100,Math.floor(m/12));
   if(k==='phase'){let t=0;for(const p of ph){t+=p[0]*12;if(m<t)return amt*p[1]}}return 0}
 function sim(k,amt,ph){const i=mr(),M=Y()*12;let bal=k==='lump'?amt:0,inv=bal;const rows=[];
@@ -222,6 +223,12 @@ function chart(svg,n,series){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
 
 const TITLE={lump:'Lump sum',fixed:'Fixed SIP',step:'Step-up SIP',phase:'Phase-wise SIP'};
+function phaseUI(on,ph,a,y){const w=$('phe');if(!on){w.innerHTML='';w.dataset.n='';return}
+  if(w.dataset.n!==String(ph.length)){w.dataset.n=ph.length;
+    w.innerHTML=`<p class="small" style="margin-top:14px;font-weight:700">Your monthly SIP in each phase</p><p class="small mute" style="margin-top:4px">Change the years in any phase. The SIP amounts adjust to still reach your goal.</p><div class="yrs" style="grid-template-columns:repeat(auto-fill,minmax(175px,1fr))">${ph.map((p,i)=>`<div><span id="phr${i}"></span><label for="phy${i}" class="small mute" style="display:block;margin-top:6px">Years</label><input id="phy${i}" data-p="${i}" type="number" min="0" max="60" step="1" value="${p[0]}" style="margin:4px 0 6px"><b id="pha${i}"></b></div>`).join('')}</div><p class="small" id="phn" style="margin-top:10px"></p><div class="btns" style="margin-top:8px"><button id="phreset">Split years evenly</button></div>`}
+  let st=0;ph.forEach((p,i)=>{const e=$('phy'+i);if(e&&document.activeElement!==e)e.value=p[0];
+    const live=p[0]>0&&st<y;$('phr'+i).textContent=!(p[0]>0)?`Phase ${i+1} · skipped`:st>=y?`Phase ${i+1} · after the goal`:`Phase ${i+1} · year ${st+1}–${Math.min(st+p[0],y)}`;$('pha'+i).textContent=live&&isFinite(a)?full(a*p[1])+' /mo':'—';st+=p[0]});
+  $('phn').innerHTML=st===y?'':st<y?`<b style="color:var(--claret)">Phases cover ${st} of ${y} years.</b> No new SIP after year ${st}; the money already invested keeps growing to the goal.`:`<b style="color:var(--claret)">Phases add up to ${st} years, but the goal is in ${y}.</b> Years after ${y} are ignored.`}
 function render(){
   const y=Y(),G=goalAt(y),E=existAt(y),gap=G-E,ph=phases();
   $('targetw').textContent=inr(S.target)+" in today's money";
@@ -250,16 +257,19 @@ function render(){
   rows.forEach(r=>{ex.push(existAt(r.y));nw.push(r.bal);gl.push(goalAt(r.y))});
   chart($('ch'),y+1,[{v:ex.map((v,i)=>v+nw[i]),c:'var(--teal)',fill:1,fo:.18,w:3},{v:ex,c:'var(--gold)',fill:1,fo:.35},{v:gl,c:'var(--claret)',d:1,w:2.5}]);
   $('tb').innerHTML=rows.map(r=>`<tr><td>${r.y}</td><td>${k==='lump'?'—':full(r.sip)}</td><td>${inr(existAt(r.y))}</td><td>${inr(r.bal)}</td><td>${inr(existAt(r.y)+r.bal)}</td><td>${inr(goalAt(r.y))}</td></tr>`).join('');
-  let st=0;$('phw').innerHTML=k==='step'&&!ok?yrsHTML(res.step.a,S.g,y):k==='phase'&&!ok?`<p class="small" style="margin-top:14px;font-weight:700">Your monthly SIP in each phase</p><div class="yrs" style="grid-template-columns:repeat(auto-fill,minmax(175px,1fr))">${ph.map((p,i)=>{const s=`<div>Phase ${i+1} · year ${st+1}–${st+p[0]}<b>${full(res.phase.a*p[1])}</b></div>`;st+=p[0];return s}).join('')}</div>`:'';
+  $('phw').innerHTML=k==='step'&&!ok?yrsHTML(res.step.a,S.g,y):'';
+  phaseUI(k==='phase'&&!ok,ph,res.phase.a,y);
   save()}
 
 writeAll();drawRows();
 document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.p!==undefined){const n=phases().length;if(!Array.isArray(S.phy)||S.phy.length!==n)S.phy=phases().map(p=>p[0]);S.phy[+t.dataset.p]=parseFloat(t.value)||0;render();return}
   if(t.dataset.f!==undefined){const i=+t.dataset.i,f=+t.dataset.f;S.inv[i][f]=f===0||f>=5?t.value:(parseFloat(t.value)||0);render();return}
-  if(NUM.includes(t.id)){readAll();render()}});
+  if(NUM.includes(t.id)){readAll();if(t.id==='nph'||t.id==='years')S.phy=null;render()}});
 document.addEventListener('change',e=>{if(SEL.includes(e.target.id)){readAll();render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.k){S.k=b.dataset.k;render()}
+  else if(b.id==='phreset'){S.phy=null;render()}
   else if(b.dataset.rm){S.inv.splice(+b.dataset.rm,1);drawRows();render()}
   else if(b.id==='addrow'){S.inv.push(['New investment',100000,10,0,0,'re','end']);drawRows();render()}});
 let rT=0;const ro=new ResizeObserver(()=>{clearTimeout(rT);rT=setTimeout(render,60)});ro.observe($('ch'));
